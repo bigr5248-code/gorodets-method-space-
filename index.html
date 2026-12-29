@@ -27,16 +27,19 @@
   button.small{padding:5px 10px;font-size:12.5px}
   main{max-width:1180px;margin:0 auto;padding:24px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-  .grid{display:grid;gap:16px}
+  .grid{display:grid;gap:18px}
   .cols-2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
-  .cols-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  /* ==== ПАПКИ КРУПНЕЕ ==== */
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
   h2{color:var(--blue);font-size:18px;margin:0 0 12px}
   h3{font-size:15.5px;margin:0 0 8px}
   .muted{color:var(--muted);font-size:13px}
-  .folder{cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:16px;background:#fff;transition:.15s}
-  .folder:hover{border-color:var(--blue);box-shadow:0 3px 10px rgba(27,58,107,.12);transform:translateY(-1px)}
-  .folder .icon{font-size:26px}
-  .folder .count{font-size:12px;color:var(--muted);margin-top:6px}
+  .folder{cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:26px 24px;background:#fff;transition:.18s;min-height:190px;display:flex;flex-direction:column}
+  .folder:hover{border-color:var(--blue);box-shadow:0 6px 18px rgba(27,58,107,.16);transform:translateY(-3px)}
+  .folder .icon{font-size:48px;line-height:1;margin-bottom:12px}
+  .folder h3{font-size:17.5px;line-height:1.35;margin:0 0 8px}
+  .folder .muted{font-size:13.5px;line-height:1.45}
+  .folder .count{font-size:14px;color:var(--blue);font-weight:600;margin-top:auto;padding-top:14px}
   .file{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:7px;background:#fff;margin-bottom:10px}
   .file .name{font-weight:600;font-size:14px}
   .file .meta{font-size:12px;color:var(--muted)}
@@ -66,15 +69,19 @@
   .progress{height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-top:8px}
   .progress > div{height:100%;width:0;background:var(--blue2);transition:width .15s}
 
-  /* Дашборд */
-  .dash-wrap{display:grid;grid-template-columns:260px 1fr;gap:24px;align-items:center}
+  /* ===== ДАШБОРД ===== */
+  .dash-wrap{display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:center}
   @media(max-width:700px){ .dash-wrap{grid-template-columns:1fr} }
-  .dash-total{font-size:42px;font-weight:700;color:var(--blue);line-height:1}
+  .dash-total{font-size:46px;font-weight:700;color:var(--blue);line-height:1}
   .dash-total-label{font-size:13px;color:var(--muted);margin-top:4px}
-  .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px}
-  .legend-item{display:flex;align-items:center;gap:8px;font-size:13px}
-  .legend-dot{width:12px;height:12px;border-radius:3px;flex:0 0 auto}
+  .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px 18px}
+  .legend-item{display:flex;align-items:center;gap:10px;font-size:13.5px;padding:7px 10px;border-radius:7px;border:1px solid transparent}
+  .legend-item.leader{background:#fff7e0;border-color:#e8cd7d}
+  .legend-dot{width:14px;height:14px;border-radius:4px;flex:0 0 auto}
   .legend-val{margin-left:auto;font-weight:600;color:var(--blue)}
+  .legend-item.leader .legend-val{color:#8a5a00}
+  .leader-star{font-size:13px;margin-left:4px}
+  .pie-note{font-size:12px;color:var(--muted);margin-top:6px;text-align:center}
 </style>
 </head>
 <body>
@@ -143,6 +150,7 @@
               <div class="dash-total" id="dashTotal">0</div>
               <div class="dash-total-label">всего проектов и материалов</div>
             </div>
+            <div class="pie-note" id="dashLeaderNote"></div>
           </div>
           <div id="dashLegend" class="legend"></div>
         </div>
@@ -228,7 +236,7 @@
 <script>
 "use strict";
 
-/* ============ ПАРОЛИ (значения по умолчанию; при смене сохраняются в localStorage) ============ */
+/* ============ ПАРОЛИ ============ */
 var EMPLOYEE_PASS = "Gorodets2024";
 var ADMIN_PASS    = "God2024Admin";
 
@@ -246,7 +254,7 @@ var EMBLEM_SVG = '<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" 
   + '</svg>';
 
 /* ============ СОСТОЯНИЕ ============ */
-var DB_KEY = "gorodets_method_space_v14";
+var DB_KEY = "gorodets_method_space_v15";
 var TOKEN_KEY = "yadisk_token_gorodets";
 var BASE_PATH = "Приложения/Городецкий округ";
 var DB = null;
@@ -411,7 +419,7 @@ function ydiskDownloadUrl(localPath){
   return ydiskGet("/resources/download", { path: localPath }).then(function(info){ return info.href; });
 }
 
-/* ============ ВХОД (пароли скрыты, кнопок быстрого входа нет) ============ */
+/* ============ ВХОД ============ */
 function doLogin(){
   var inp = document.getElementById("loginPass");
   var err = document.getElementById("loginErr");
@@ -481,14 +489,14 @@ function updateDiskWarn(){
     + "Администратор может подключить Диск на вкладке «Яндекс.Диск».";
 }
 
-/* ============ ДАШБОРД (колесико) ============ */
+/* ============ ДАШБОРД (колесико с подсветкой лидера) ============ */
 function renderDash(){
   var pie = document.getElementById("dashPie");
   var legend = document.getElementById("dashLegend");
   var totalEl = document.getElementById("dashTotal");
+  var note = document.getElementById("dashLeaderNote");
   if(!pie || !legend) return;
 
-  // Собираем количество файлов по папкам
   var folders = DB.folders;
   var counts = {};
   folders.forEach(function(f){ counts[f.id] = 0; });
@@ -498,43 +506,87 @@ function renderDash(){
     folders.forEach(function(f){ total += counts[f.id] || 0; });
     totalEl.textContent = total;
 
-    // SVG-пончик
-    var size = 240, cx = size/2, cy = size/2, r = 90, sw = 28;
+    // Лидер — папка с максимумом файлов (если total > 0)
+    var leaderId = null;
+    var max = 0;
+    folders.forEach(function(f){
+      var c = counts[f.id] || 0;
+      if(c > max){ max = c; leaderId = f.id; }
+    });
+    if(total === 0) leaderId = null;
+
+    var size = 280, cx = size/2, cy = size/2, r = 100, sw = 30;
+
     var svg = '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">';
+    // Фон-кольцо
     svg += '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="#e5e7eb" stroke-width="'+sw+'"/>';
+
     if(total > 0){
+      // Считаем стартовые углы для каждого сегмента
       var start = -Math.PI/2;
+      var segments = [];
       folders.forEach(function(f){
         var c = counts[f.id] || 0;
         if(c === 0) return;
         var frac = c / total;
         var end = start + frac * Math.PI * 2;
-        var large = frac > 0.5 ? 1 : 0;
-        var x1 = cx + r * Math.cos(start), y1 = cy + r * Math.sin(start);
-        var x2 = cx + r * Math.cos(end),   y2 = cy + r * Math.sin(end);
-        svg += '<path d="M '+x1+' '+y1+' A '+r+' '+r+' 0 '+large+' 1 '+x2+' '+y2+'" fill="none" stroke="'+f.color+'" stroke-width="'+sw+'" stroke-linecap="butt"/>';
+        segments.push({f:f, start:start, end:end, c:c, frac:frac});
         start = end;
+      });
+
+      // Сначала рисуем НЕ-лидеров, потом лидера сверху (чтобы подсветка была видна)
+      var normal = segments.filter(function(s){ return s.f.id !== leaderId; });
+      var leaders = segments.filter(function(s){ return s.f.id === leaderId; });
+
+      function arcPath(seg, radius){
+        var large = seg.frac > 0.5 ? 1 : 0;
+        var x1 = cx + radius * Math.cos(seg.start);
+        var y1 = cy + radius * Math.sin(seg.start);
+        var x2 = cx + radius * Math.cos(seg.end);
+        var y2 = cy + radius * Math.sin(seg.end);
+        return 'M '+x1+' '+y1+' A '+radius+' '+radius+' 0 '+large+' 1 '+x2+' '+y2;
+      }
+
+      normal.forEach(function(seg){
+        svg += '<path d="'+arcPath(seg, r)+'" fill="none" stroke="'+seg.f.color+'" stroke-width="'+sw+'" stroke-linecap="butt"/>';
+      });
+
+      leaders.forEach(function(seg){
+        // Выдвигаем лидера чуть наружу + белая обводка + больше толщина
+        var rLeader = r + 6;
+        var swLeader = sw + 6;
+        svg += '<path d="'+arcPath(seg, rLeader)+'" fill="none" stroke="#ffffff" stroke-width="'+(swLeader+6)+'" stroke-linecap="butt"/>';
+        svg += '<path d="'+arcPath(seg, rLeader)+'" fill="none" stroke="'+seg.f.color+'" stroke-width="'+swLeader+'" stroke-linecap="butt"/>';
       });
     }
     svg += '</svg>';
     pie.innerHTML = svg;
 
-    // Легенда
+    // Легенда с подсветкой лидера
     var lg = "";
     folders.forEach(function(f){
-      lg += '<div class="legend-item">'
+      var c = counts[f.id] || 0;
+      var isLeader = (f.id === leaderId);
+      lg += '<div class="legend-item' + (isLeader ? ' leader' : '') + '">'
         + '<span class="legend-dot" style="background:'+f.color+'"></span>'
-        + '<span>'+f.name+'</span>'
-        + '<span class="legend-val">'+(counts[f.id]||0)+'</span>'
+        + '<span>'+f.name+(isLeader ? '<span class="leader-star">⭐</span>' : '')+'</span>'
+        + '<span class="legend-val">'+c+'</span>'
         + '</div>';
     });
     legend.innerHTML = lg;
+
+    if(note){
+      if(leaderId && total > 0){
+        var lf = folders.filter(function(x){return x.id === leaderId;})[0];
+        note.textContent = "Лидер: " + lf.name + " — " + max + " проект(ов)";
+      } else {
+        note.textContent = "";
+      }
+    }
   }
 
-  // Если Диск не подключён — рисуем нули
   if(!diskToken){ drawWithCounts(); return; }
 
-  // Иначе подтягиваем списки по каждой папке
   var chain = Promise.resolve();
   folders.forEach(function(f){
     chain = chain.then(function(){
@@ -546,7 +598,7 @@ function renderDash(){
   chain.then(drawWithCounts).catch(drawWithCounts);
 }
 
-/* ============ Папки ============ */
+/* ============ Папки (крупные карточки) ============ */
 function renderFolders(){
   var grid = document.getElementById("foldersGrid");
   if(!grid) return;
@@ -667,7 +719,7 @@ function uploadToFolder(folderId){
   ydiskUpload(remotePath, file).then(function(){
     bar.style.width = "100%";
     log('Загрузил ' + kindLabel(file.name) + ' «' + remoteName + '» на Яндекс.Диск');
-    setTimeout(function(){ prog.classList.add("hidden"); openFolder(folderId); renderDash(); }, 300);
+    setTimeout(function(){ prog.classList.add("hidden"); openFolder(folderId); renderDash(); renderFolders(); }, 300);
   }).catch(function(err){
     prog.classList.add("hidden");
     msg.className = "err";
@@ -682,6 +734,7 @@ function diskDeleteFile(path, folderId){
     log("Удалил файл " + path);
     renderFolderFiles(folderId);
     renderDash();
+    renderFolders();
   }).catch(function(err){ alert("Ошибка удаления: " + err.message); });
 }
 
@@ -803,7 +856,6 @@ function renderLog(){
 function renderUsers(){
   var cont = document.getElementById("usersList");
   if(!cont) return;
-  // Пароли скрыты — показываем только роли
   cont.innerHTML =
     '<div class="file"><span style="font-size:20px">👤</span><div><div class="name">Сотрудники администрации</div>'
     + '<div class="meta">роль: сотрудник · общий пароль: <b>••••••••</b> (скрыт)</div></div></div>'
