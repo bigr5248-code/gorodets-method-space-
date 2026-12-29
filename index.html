@@ -67,7 +67,6 @@
   .progress{height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-top:8px}
   .progress > div{height:100%;width:0;background:var(--blue2);transition:width .15s}
 
-  /* Дашборд */
   .dash-wrap{display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:center}
   @media(max-width:700px){ .dash-wrap{grid-template-columns:1fr} }
   .dash-total{font-size:46px;font-weight:700;color:var(--blue);line-height:1}
@@ -81,7 +80,6 @@
   .leader-star{font-size:13px;margin-left:4px}
   .pie-note{font-size:12px;color:var(--muted);margin-top:6px;text-align:center}
 
-  /* Бережливые инструменты */
   .tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
   .tool-card h3{margin-top:0}
   .tool-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -103,6 +101,8 @@
   .five-why input{margin-bottom:8px}
   .pdca-row{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:start;margin-bottom:8px}
   .pdca-row b{color:var(--blue);font-size:13px;padding-top:8px}
+  .export-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .print-only{display:none}
 </style>
 </head>
 <body>
@@ -211,12 +211,12 @@
     <section id="view-tools" class="hidden">
       <div class="card" style="margin-bottom:18px">
         <h2>🛠️ Бережливые инструменты</h2>
-        <p class="muted">Интерактивные помощники для проектов оптимизации процессов. Данные сохраняются в этом браузере (localStorage).</p>
+        <p class="muted">Интерактивные помощники для проектов оптимизации процессов. Данные сохраняются в этом браузере. Любой результат можно выгрузить в Word или PDF.</p>
       </div>
 
       <div class="tools-grid">
         <!-- Калькулятор экономии времени -->
-        <div class="card tool-card">
+        <div class="card tool-card" id="toolCalc">
           <h3>⏱ Калькулятор экономии времени</h3>
           <div class="tool-row">
             <div class="field"><label>Было, мин</label><input id="calcBefore" type="number" min="0" value="30"></div>
@@ -225,10 +225,14 @@
           <div class="field"><label>Повторений в месяц</label><input id="calcRep" type="number" min="0" value="100"></div>
           <button type="button" id="btnCalc">Рассчитать</button>
           <div class="tool-result hidden" id="calcResult"></div>
+          <div class="export-row">
+            <button type="button" class="ghost small" id="btnCalcWord">Скачать Word</button>
+            <button type="button" class="ghost small" id="btnCalcPdf">Скачать PDF</button>
+          </div>
         </div>
 
         <!-- 5 почему -->
-        <div class="card tool-card five-why">
+        <div class="card tool-card five-why" id="toolWhy">
           <h3>❓ Анализ «5 почему»</h3>
           <div class="field"><label>Проблема</label><input id="whyProblem" type="text" placeholder="Например, долгая подготовка ответа"></div>
           <div class="field"><label>Почему 1</label><input id="why1" type="text"></div>
@@ -240,18 +244,26 @@
             <button type="button" id="btnWhySave">Сохранить</button>
             <button type="button" class="ghost" id="btnWhyClear">Очистить</button>
           </div>
+          <div class="export-row">
+            <button type="button" class="ghost small" id="btnWhyWord">Скачать Word</button>
+            <button type="button" class="ghost small" id="btnWhyPdf">Скачать PDF</button>
+          </div>
           <div class="hint" id="whyMsg"></div>
         </div>
 
         <!-- 7 потерь -->
-        <div class="card tool-card">
+        <div class="card tool-card" id="toolMuda">
           <h3>🗑 7 видов потерь (muda)</h3>
           <div id="mudaList"></div>
           <div class="hint" id="mudaMsg" style="margin-top:8px"></div>
+          <div class="export-row">
+            <button type="button" class="ghost small" id="btnMudaWord">Скачать Word</button>
+            <button type="button" class="ghost small" id="btnMudaPdf">Скачать PDF</button>
+          </div>
         </div>
 
         <!-- Матрица Эйзенхауэра -->
-        <div class="card tool-card">
+        <div class="card tool-card" id="toolEisen">
           <h3>📌 Матрица приоритизации</h3>
           <div class="field">
             <label>Новая задача</label>
@@ -272,10 +284,14 @@
             <div class="quad q3"><h4>⚡ Срочно, не важно</h4><div id="q3List"></div></div>
             <div class="quad q4"><h4>🗑 Не важно и не срочно</h4><div id="q4List"></div></div>
           </div>
+          <div class="export-row">
+            <button type="button" class="ghost small" id="btnEisenWord">Скачать Word</button>
+            <button type="button" class="ghost small" id="btnEisenPdf">Скачать PDF</button>
+          </div>
         </div>
 
         <!-- PDCA -->
-        <div class="card tool-card" style="grid-column:1/-1">
+        <div class="card tool-card" style="grid-column:1/-1" id="toolPdca">
           <h3>🔄 Карточка проекта PDCA</h3>
           <div class="pdca-row"><b>Plan</b><textarea id="pdcaPlan" rows="2" placeholder="Что планируем сделать?"></textarea></div>
           <div class="pdca-row"><b>Do</b><textarea id="pdcaDo" rows="2" placeholder="Что сделали?"></textarea></div>
@@ -283,8 +299,12 @@
           <div class="pdca-row"><b>Act</b><textarea id="pdcaAct" rows="2" placeholder="Что закрепили / изменили?"></textarea></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button type="button" id="btnPdcaSave">Сохранить</button>
-            <button type="button" class="ghost" id="btnPdcaExport">Скачать .txt</button>
             <button type="button" class="ghost" id="btnPdcaClear">Очистить</button>
+          </div>
+          <div class="export-row">
+            <button type="button" class="ghost small" id="btnPdcaWord">Скачать Word</button>
+            <button type="button" class="ghost small" id="btnPdcaPdf">Скачать PDF</button>
+            <button type="button" class="ghost small" id="btnPdcaTxt">Скачать .txt</button>
           </div>
           <div class="hint" id="pdcaMsg"></div>
         </div>
@@ -343,13 +363,19 @@
 "use strict";
 
 /* ============================================================
-   КОНФИГУРАЦИЯ
+   👇👇👇 ВСТАВЬТЕ ТОКЕН ЯНДЕКС.ДИСКА СЮДА 👇👇👇
+   ============================================================
+   Скопируйте токен с Полигона Яндекс.Диска (начинается с y0_Ag...)
+   и вставьте его между кавычками ниже. Токен должен быть ОДНОЙ строкой,
+   без пробелов и переносов. После вставки сохраните файл и закоммитьте
+   в GitHub — токен заработает на всех устройствах (включая телефоны).
    ============================================================ */
 var CONFIG = {
-  // Сюда можно вшить общий токен Яндекс.Диска (тогда он доступен всем устройствам).
-  // Оставьте пустую строку, чтобы токен вводился вручную в браузере.
-  DISK_TOKEN: ""
+  DISK_TOKEN: ""   // <-- ВСТАВЬТЕ ТОКЕН МЕЖДУ КАВЫЧКАМИ: "y0__wgBEJyW_5EBGNuWAyDsrO6-Gri9NnhbjjVnl5siaX13Enje7Rck."
 };
+/* ============================================================
+   👆👆👆 КОНЕЦ БЛОКА С ТОКЕНОМ 👆👆👆
+   ============================================================ */
 
 /* ============ ПАРОЛИ ============ */
 var EMPLOYEE_PASS = "Gorodets2024";
@@ -369,8 +395,8 @@ var EMBLEM_SVG = '<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" 
   + '</svg>';
 
 /* ============ СОСТОЯНИЕ ============ */
-var DB_KEY = "gorodets_method_space_v16";
-var TOOLS_KEY = "gorodets_tools_v1";
+var DB_KEY = "gorodets_method_space_v17";
+var TOOLS_KEY = "gorodets_tools_v2";
 var TOKEN_KEY = "yadisk_token_gorodets";
 var BASE_PATH = "Приложения/Городецкий округ";
 var DB = null;
@@ -402,7 +428,8 @@ function defaultTools(){
     why: { problem:"", why1:"", why2:"", why3:"", why4:"", why5:"" },
     muda: {},
     eisen: { q1:[], q2:[], q3:[], q4:[] },
-    pdca: { plan:"", do:"", check:"", act:"" }
+    pdca: { plan:"", do:"", check:"", act:"" },
+    calc: { before:30, after:10, rep:100 }
   };
 }
 
@@ -474,7 +501,7 @@ function saveToken(t){
 }
 function clearToken(){
   diskToken = null;
-  try{ localStorage.removeItem y0__wgBEJyW_5EBGNuWAyDsrO6-Gri9NnhbjjVnl5siaX13Enje7Rck; }catch(e){}
+  try{ localStorage.removeItem(TOKEN_KEY); }catch(e){}
 }
 function ydiskGet(path, params){
   var url = "https://cloud-api.yandex.net/v1/disk" + path;
@@ -976,7 +1003,9 @@ function diskDeleteMethod(path){
   }).catch(function(err){ alert("Ошибка удаления: " + err.message); });
 }
 
-/* ============ БЕРЕЖЛИВЫЕ ИНСТРУМЕНТЫ ============ */
+/* ============================================================
+   БЕРЕЖЛИВЫЕ ИНСТРУМЕНТЫ
+   ============================================================ */
 var MUDA_ITEMS = [
   {id:"over",  title:"Перепроизводство", desc:"Делаем больше, чем нужно, или раньше, чем нужно"},
   {id:"wait",  title:"Ожидание", desc:"Простои из-за несогласованности, ожидания подписи, ответа"},
@@ -988,7 +1017,6 @@ var MUDA_ITEMS = [
 ];
 
 function renderTools(){
-  // 5 почему
   var w = TOOLS.why || {};
   document.getElementById("whyProblem").value = w.problem || "";
   document.getElementById("why1").value = w.why1 || "";
@@ -996,6 +1024,12 @@ function renderTools(){
   document.getElementById("why3").value = w.why3 || "";
   document.getElementById("why4").value = w.why4 || "";
   document.getElementById("why5").value = w.why5 || "";
+
+  // Калькулятор
+  var c = TOOLS.calc || {before:30, after:10, rep:100};
+  document.getElementById("calcBefore").value = c.before;
+  document.getElementById("calcAfter").value = c.after;
+  document.getElementById("calcRep").value = c.rep;
 
   // 7 потерь
   var ml = document.getElementById("mudaList");
@@ -1017,10 +1051,8 @@ function renderTools(){
   });
   renderMudaSummary();
 
-  // Эйзенхауэр
   renderEisen();
 
-  // PDCA
   document.getElementById("pdcaPlan").value = TOOLS.pdca.plan || "";
   document.getElementById("pdcaDo").value = TOOLS.pdca.do || "";
   document.getElementById("pdcaCheck").value = TOOLS.pdca.check || "";
@@ -1071,6 +1103,8 @@ function calcEconomy(){
   var before = parseFloat(document.getElementById("calcBefore").value) || 0;
   var after = parseFloat(document.getElementById("calcAfter").value) || 0;
   var rep = parseFloat(document.getElementById("calcRep").value) || 0;
+  TOOLS.calc = {before: before, after: after, rep: rep};
+  saveTools();
   var savedMin = (before - after) * rep;
   if(savedMin < 0) savedMin = 0;
   var savedHours = savedMin / 60;
@@ -1128,6 +1162,118 @@ function pdcaExport(){
   a.href = URL.createObjectURL(blob);
   a.download = "PDCA-карточка.txt";
   document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ============ ЭКСПОРТ В WORD / PDF ============ */
+function escapeHtml(s){
+  return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+/* Скачать HTML как .doc (открывается в Word) */
+function downloadWord(filename, title, htmlBody){
+  var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" '
+    + 'xmlns:w="urn:schemas-microsoft-com:office:word" '
+    + 'xmlns="http://www.w3.org/TR/REC-html40">'
+    + '<head><meta charset="utf-8"><title>' + escapeHtml(title) + '</title>'
+    + '<style>body{font-family:"Times New Roman",serif;font-size:12pt;} '
+    + 'h1{font-size:16pt;color:#1b3a6b;} h2{font-size:13pt;color:#1b3a6b;} '
+    + 'table{border-collapse:collapse;} td,th{border:1px solid #999;padding:6px;} '
+    + 'ul{margin:6px 0 6px 20px;}</style></head>'
+    + '<body>' + htmlBody + '</body></html>';
+  var blob = new Blob(["\ufeff", html], {type:"application/msword;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename + ".doc";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+}
+
+/* Печать в PDF через окно печати браузера */
+function printHtml(title, htmlBody){
+  var w = window.open("", "_blank");
+  if(!w){ alert("Разрешите всплывающие окна, чтобы сохранить PDF."); return; }
+  w.document.write('<html><head><meta charset="utf-8"><title>' + escapeHtml(title) + '</title>'
+    + '<style>body{font-family:Arial,sans-serif;font-size:13px;padding:24px;color:#1f2937;} '
+    + 'h1{color:#1b3a6b;font-size:20px;} h2{color:#1b3a6b;font-size:15px;margin-top:18px;} '
+    + 'table{border-collapse:collapse;width:100%;} td,th{border:1px solid #999;padding:6px;text-align:left;font-size:12px;} '
+    + 'ul{margin:6px 0 6px 20px;} @media print{body{padding:0}}</style></head>'
+    + '<body>' + htmlBody + '</body></html>');
+  w.document.close();
+  w.focus();
+  setTimeout(function(){ w.print(); }, 400);
+}
+
+/* --- 1. Калькулятор --- */
+function calcHtml(){
+  var before = parseFloat(document.getElementById("calcBefore").value) || 0;
+  var after = parseFloat(document.getElementById("calcAfter").value) || 0;
+  var rep = parseFloat(document.getElementById("calcRep").value) || 0;
+  var savedMin = Math.max(0, (before - after) * rep);
+  var savedHours = savedMin / 60;
+  var savedDays = savedHours / 8;
+  return '<h1>Калькулятор экономии времени</h1>'
+    + '<table>'
+    + '<tr><th>Показатель</th><th>Значение</th></tr>'
+    + '<tr><td>Время «было», мин</td><td>' + before + '</td></tr>'
+    + '<tr><td>Время «стало», мин</td><td>' + after + '</td></tr>'
+    + '<tr><td>Повторений в месяц</td><td>' + rep + '</td></tr>'
+    + '<tr><td>Экономия, мин/мес</td><td><b>' + savedMin.toFixed(0) + '</b></td></tr>'
+    + '<tr><td>Экономия, ч/мес</td><td><b>' + savedHours.toFixed(1) + '</b></td></tr>'
+    + '<tr><td>Экономия, раб. дн/мес</td><td><b>' + savedDays.toFixed(1) + '</b></td></tr>'
+    + '</table>';
+}
+
+/* --- 2. 5 почему --- */
+function whyHtml(){
+  var w = TOOLS.why || {};
+  return '<h1>Анализ «5 почему»</h1>'
+    + '<p><b>Проблема:</b> ' + escapeHtml(w.problem || "—") + '</p>'
+    + '<ol>'
+    + '<li><b>Почему 1:</b> ' + escapeHtml(w.why1 || "—") + '</li>'
+    + '<li><b>Почему 2:</b> ' + escapeHtml(w.why2 || "—") + '</li>'
+    + '<li><b>Почему 3:</b> ' + escapeHtml(w.why3 || "—") + '</li>'
+    + '<li><b>Почему 4:</b> ' + escapeHtml(w.why4 || "—") + '</li>'
+    + '<li><b>Почему 5:</b> ' + escapeHtml(w.why5 || "—") + '</li>'
+    + '</ol>';
+}
+
+/* --- 3. 7 потерь --- */
+function mudaHtml(){
+  var rows = "";
+  MUDA_ITEMS.forEach(function(it){
+    rows += '<tr><td>' + (TOOLS.muda[it.id] ? "☑" : "☐") + '</td>'
+      + '<td><b>' + it.title + '</b></td><td>' + it.desc + '</td></tr>';
+  });
+  var count = 0;
+  MUDA_ITEMS.forEach(function(it){ if(TOOLS.muda[it.id]) count++; });
+  return '<h1>Анализ 7 видов потерь (muda)</h1>'
+    + '<table><tr><th>Отм.</th><th>Вид потери</th><th>Описание</th></tr>' + rows + '</table>'
+    + '<p><b>Отмечено видов потерь: ' + count + ' из 7.</b></p>';
+}
+
+/* --- 4. Эйзенхауэр --- */
+function eisenHtml(){
+  var names = {q1:"Важно и срочно", q2:"Важно, не срочно", q3:"Срочно, не важно", q4:"Не важно и не срочно"};
+  var html = '<h1>Матрица приоритизации (Эйзенхауэра)</h1>';
+  ["q1","q2","q3","q4"].forEach(function(q){
+    html += '<h2>' + names[q] + '</h2>';
+    var list = TOOLS.eisen[q] || [];
+    if(!list.length){ html += '<p>—</p>'; return; }
+    html += '<ul>';
+    list.forEach(function(t){ html += '<li>' + escapeHtml(t) + '</li>'; });
+    html += '</ul>';
+  });
+  return html;
+}
+
+/* --- 5. PDCA --- */
+function pdcaHtml(){
+  var p = TOOLS.pdca || {};
+  return '<h1>Карточка проекта PDCA</h1>'
+    + '<h2>Plan</h2><p>' + escapeHtml(p.plan || "—") + '</p>'
+    + '<h2>Do</h2><p>' + escapeHtml(p.do || "—") + '</p>'
+    + '<h2>Check</h2><p>' + escapeHtml(p.check || "—") + '</p>'
+    + '<h2>Act</h2><p>' + escapeHtml(p.act || "—") + '</p>';
 }
 
 /* ============ Журнал / пароли ============ */
@@ -1266,14 +1412,28 @@ function init(){
   document.getElementById("btnClearToken").onclick = disconnectDisk;
   document.getElementById("btnPrepareFolders").onclick = prepareFolders;
 
-  // Инструменты
+  // Инструменты: кнопки
   document.getElementById("btnCalc").onclick = calcEconomy;
   document.getElementById("btnWhySave").onclick = whySave;
   document.getElementById("btnWhyClear").onclick = whyClear;
   document.getElementById("btnEisenAdd").onclick = eisenAdd;
   document.getElementById("btnPdcaSave").onclick = pdcaSave;
-  document.getElementById("btnPdcaExport").onclick = pdcaExport;
   document.getElementById("btnPdcaClear").onclick = pdcaClear;
+  document.getElementById("btnPdcaTxt").onclick = pdcaExport;
+
+  // Экспорт Word
+  document.getElementById("btnCalcWord").onclick = function(){ downloadWord("Калькулятор-экономии-времени", "Калькулятор экономии времени", calcHtml()); };
+  document.getElementById("btnWhyWord").onclick  = function(){ downloadWord("5-почему", "Анализ 5 почему", whyHtml()); };
+  document.getElementById("btnMudaWord").onclick = function(){ downloadWord("7-видов-потерь", "Анализ 7 видов потерь", mudaHtml()); };
+  document.getElementById("btnEisenWord").onclick= function(){ downloadWord("Матрица-приоритизации", "Матрица приоритизации", eisenHtml()); };
+  document.getElementById("btnPdcaWord").onclick = function(){ downloadWord("PDCA-карточка", "Карточка проекта PDCA", pdcaHtml()); };
+
+  // Экспорт PDF (через окно печати)
+  document.getElementById("btnCalcPdf").onclick  = function(){ printHtml("Калькулятор экономии времени", calcHtml()); };
+  document.getElementById("btnWhyPdf").onclick   = function(){ printHtml("Анализ 5 почему", whyHtml()); };
+  document.getElementById("btnMudaPdf").onclick  = function(){ printHtml("Анализ 7 видов потерь", mudaHtml()); };
+  document.getElementById("btnEisenPdf").onclick = function(){ printHtml("Матрица приоритизации", eisenHtml()); };
+  document.getElementById("btnPdcaPdf").onclick  = function(){ printHtml("Карточка проекта PDCA", pdcaHtml()); };
 }
 
 if(document.readyState === "loading"){
