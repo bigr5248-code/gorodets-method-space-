@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Методическое пространство — Городецкий муниципальный округ</title>
+<style>
+  :root{
+    --blue:#1b3a6b; --blue2:#2a5298; --gold:#c8a24a; --bg:#f4f6f9; --card:#fff;
+    --line:#d7dee8; --text:#1f2937; --muted:#6b7280; --danger:#b91c1c; --ok:#15803d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+  header{background:linear-gradient(180deg,var(--blue),var(--blue2));color:#fff;padding:18px 28px;display:flex;align-items:center;gap:18px;border-bottom:4px solid var(--gold)}
+  .emblem{width:64px;height:44px;border-radius:4px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.3);flex:0 0 auto;background:#c81e1e}
+  .emblem svg{display:block;width:100%;height:100%}
+  header h1{font-size:18px;margin:0;line-height:1.3;font-weight:600}
+  header .sub{font-size:12.5px;opacity:.9;margin-top:2px}
+  .topbar{margin-left:auto;text-align:right;font-size:13px}
+  .topbar button{margin-left:8px}
+  button{cursor:pointer;border:none;border-radius:5px;padding:8px 14px;font-size:13.5px;background:var(--blue);color:#fff}
+  button:hover{background:var(--blue2)}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  button.ghost{background:#eef2f8;color:var(--blue)}
+  button.ghost:hover{background:#e0e8f4}
+  button.danger{background:var(--danger)}
+  button.small{padding:5px 10px;font-size:12.5px}
+  main{max-width:1180px;margin:0 auto;padding:24px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  h2{color:var(--blue);font-size:18px;margin:0 0 12px}
+  h3{font-size:15.5px;margin:0 0 8px}
+  .muted{color:var(--muted);font-size:13px}
+  .folder{cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:16px;background:#fff;transition:.15s}
+  .folder:hover{border-color:var(--blue);box-shadow:0 3px 10px rgba(27,58,107,.12);transform:translateY(-1px)}
+  .folder .icon{font-size:26px}
+  .folder .count{font-size:12px;color:var(--muted);margin-top:6px}
+  .file{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:7px;background:#fff;margin-bottom:10px}
+  .file .name{font-weight:600;font-size:14px}
+  .file .meta{font-size:12px;color:var(--muted)}
+  .file .actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11.5px;background:#e8eef8;color:var(--blue);border:1px solid #cfdcef}
+  .badge.admin{background:#fdf3d8;color:#7a5a10;border-color:#e6d293}
+  .badge.type-ppt{background:#fff1e0;color:#9a4a00;border-color:#f5cfa0}
+  .login-wrap{max-width:440px;margin:40px auto}
+  .login-emblem{display:flex;justify-content:center;margin-bottom:14px}
+  .login-emblem svg{width:140px;height:95px;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+  .field{margin-bottom:12px}
+  label{display:block;font-size:13px;margin-bottom:4px;color:var(--blue);font-weight:600}
+  input[type=text],input[type=password],input[type=file],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:5px;font-size:14px;font-family:inherit}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .err{color:var(--danger);font-size:13px;margin-top:8px}
+  .ok{color:var(--ok);font-size:13px;margin-top:8px}
+  .warn{background:#fff7e6;border:1px solid #f0d58c;color:#7a5a10;padding:10px 12px;border-radius:6px;font-size:13px;margin-top:10px}
+  .hidden{display:none}
+  nav.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+  nav.tabs button{background:#eef2f8;color:var(--blue)}
+  nav.tabs button.active{background:var(--blue);color:#fff}
+  .log-row{font-size:12.5px;border-bottom:1px dashed var(--line);padding:7px 0;display:flex;gap:10px;flex-wrap:wrap}
+  .log-row b{color:var(--blue)}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:26px}
+  .stripe{height:3px;background:var(--gold)}
+  .preview{background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:14px;margin-top:10px;white-space:pre-wrap;font-family:Consolas,monospace;font-size:13px;max-height:320px;overflow:auto}
+  .progress{height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-top:8px}
+  .progress > div{height:100%;width:0;background:var(--blue2);transition:width .15s}
+
+  /* Дашборд */
+  .dash-wrap{display:grid;grid-template-columns:260px 1fr;gap:24px;align-items:center}
+  @media(max-width:700px){ .dash-wrap{grid-template-columns:1fr} }
+  .dash-total{font-size:42px;font-weight:700;color:var(--blue);line-height:1}
+  .dash-total-label{font-size:13px;color:var(--muted);margin-top:4px}
+  .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px}
+  .legend-item{display:flex;align-items:center;gap:8px;font-size:13px}
+  .legend-dot{width:12px;height:12px;border-radius:3px;flex:0 0 auto}
+  .legend-val{margin-left:auto;font-weight:600;color:var(--blue)}
+</style>
+</head>
+<body>
+
+<!-- ===================== ВХОД ===================== -->
+<div id="loginScreen">
+  <header>
+    <div class="emblem" id="emblemHeader"></div>
+    <div>
+      <h1>Администрация Городецкого муниципального округа Нижегородской области</h1>
+      <div class="sub">Виртуальное методическое пространство · проект «Эффективный муниципалитет» · бережливые технологии</div>
+    </div>
+  </header>
+  <div class="stripe"></div>
+  <div class="login-wrap card">
+    <div class="login-emblem" id="emblemLogin"></div>
+    <h2 style="text-align:center">Вход в систему</h2>
+    <div class="field">
+      <label>Пароль</label>
+      <input id="loginPass" type="password" placeholder="Введите пароль" autocomplete="off">
+    </div>
+    <button type="button" id="btnLogin" style="width:100%">Войти</button>
+    <div id="loginErr" class="err hidden"></div>
+    <div class="hint" style="margin-top:14px;text-align:center">
+      Доступ предоставляется сотрудникам администрации и подведомственных организаций.<br>
+      Пароли выдаёт администратор системы.
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ПРИЛОЖЕНИЕ ===================== -->
+<div id="app" class="hidden">
+  <header>
+    <div class="emblem" id="emblemHeader2"></div>
+    <div>
+      <h1>Виртуальное методическое пространство</h1>
+      <div class="sub">Городецкий муниципальный округ · бережливые технологии · «Эффективный муниципалитет»</div>
+    </div>
+    <div class="topbar">
+      <div id="whoami"></div>
+      <div style="margin-top:6px"><button type="button" class="ghost small" id="btnLogout">Выход</button></div>
+    </div>
+  </header>
+  <div class="stripe"></div>
+
+  <main>
+    <nav class="tabs">
+      <button type="button" id="tab-dash" class="active">Дашборд</button>
+      <button type="button" id="tab-folders">Папки и проекты</button>
+      <button type="button" id="tab-method">Методические материалы</button>
+      <button type="button" id="tab-log" class="hidden">Журнал действий</button>
+      <button type="button" id="tab-users" class="hidden">Пароли</button>
+      <button type="button" id="tab-disk" class="hidden">Яндекс.Диск</button>
+    </nav>
+
+    <div id="diskWarn" class="warn hidden"></div>
+
+    <!-- ДАШБОРД -->
+    <section id="view-dash">
+      <div class="card">
+        <h2>📊 Сводка по направлениям</h2>
+        <div class="dash-wrap">
+          <div style="display:flex;flex-direction:column;align-items:center">
+            <div id="dashPie"></div>
+            <div style="text-align:center;margin-top:10px">
+              <div class="dash-total" id="dashTotal">0</div>
+              <div class="dash-total-label">всего проектов и материалов</div>
+            </div>
+          </div>
+          <div id="dashLegend" class="legend"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ПАПКИ -->
+    <section id="view-folders" class="hidden">
+      <div class="grid cols-3" id="foldersGrid"></div>
+      <div id="folderView" class="hidden" style="margin-top:20px"></div>
+    </section>
+
+    <!-- МЕТОДИЧЕСКИЕ -->
+    <section id="view-method" class="hidden">
+      <div class="card">
+        <h2>📘 Методические материалы</h2>
+        <p class="muted">Общие методические документы: положения, регламенты, шаблоны карточек проектов, памятки. PDF, Word, Excel, PowerPoint, TXT.</p>
+        <div id="methodList"><div class="muted">Загрузка…</div></div>
+        <div style="margin-top:16px;border-top:1px dashed var(--line);padding-top:16px">
+          <h3>Загрузить методический материал</h3>
+          <div class="grid cols-2">
+            <div class="field"><label>Название</label><input id="methodName" type="text" placeholder="Например, Шаблон карточки проекта"></div>
+            <div class="field"><label>Файл</label>
+              <input id="methodFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.odt,.ods">
+              <div class="hint">PDF, DOC/DOCX, XLS/XLSX, PPT/PPTX, TXT/CSV, RTF, ODT/ODS. До 1 ГБ.</div>
+            </div>
+          </div>
+          <button type="button" id="btnUploadMethod">Загрузить</button>
+          <div id="methodMsg" class="hint"></div>
+          <div class="progress hidden" id="methodProg"><div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-log" class="hidden">
+      <div class="card"><h2>Журнал действий</h2><div id="logList"></div></div>
+    </section>
+
+    <section id="view-users" class="hidden">
+      <div class="card">
+        <h2>Пароли доступа</h2>
+        <div class="muted">Пароли скрыты. Значения видны только администратору при смене.</div>
+        <div id="usersList" style="margin-top:12px"></div>
+        <div style="margin-top:16px;border-top:1px dashed var(--line);padding-top:16px">
+          <h3>Сменить пароль</h3>
+          <div class="grid cols-2">
+            <div class="field"><label>Тип доступа</label>
+              <select id="pwRole"><option value="employee">Сотрудник (общий)</option><option value="admin">Разработчик (администратор)</option></select>
+            </div>
+            <div class="field"><label>Новый пароль</label><input id="pwNew" type="text"></div>
+          </div>
+          <button type="button" id="btnChangePw">Сохранить пароль</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-disk" class="hidden">
+      <div class="card">
+        <h2>☁️ Подключение Яндекс.Диска</h2>
+        <p class="muted">Токен хранится только в этом браузере (localStorage) и не записывается в код сайта. Файлы загружаются в папку <code>Приложения/Городецкий округ/</code> на вашем Диске.</p>
+        <div class="field">
+          <label>OAuth-токен Яндекс.Диска</label>
+          <input id="diskToken" type="text" placeholder="Вставьте токен, полученный на Полигоне Яндекс.Диска">
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" id="btnSaveToken">Сохранить токен</button>
+          <button type="button" class="ghost" id="btnTestToken">Проверить подключение</button>
+          <button type="button" class="danger" id="btnClearToken">Отключить</button>
+        </div>
+        <div id="diskMsg" class="hint" style="margin-top:10px"></div>
+        <div style="margin-top:16px;border-top:1px dashed var(--line);padding-top:16px">
+          <h3>Подготовка структуры папок</h3>
+          <p class="muted">Создаёт на Диске все папки: <code>Приложения/Городецкий округ/&lt;код папки&gt;</code> и <code>…/method</code>.</p>
+          <button type="button" id="btnPrepareFolders">Подготовить папки на Диске</button>
+          <div id="prepareMsg" class="hint" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>© Администрация Городецкого муниципального округа Нижегородской области · Проект «Эффективный муниципалитет»</footer>
+</div>
+
+<script>
+"use strict";
+
+/* ============ ПАРОЛИ (значения по умолчанию; при смене сохраняются в localStorage) ============ */
+var EMPLOYEE_PASS = "Gorodets2024";
+var ADMIN_PASS    = "God2024Admin";
+
+/* ============ ГЕРБ ============ */
+var EMBLEM_SVG = '<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">'
+  + '<rect width="300" height="200" fill="#d21f1f"/>'
+  + '<g fill="#f2d21a" stroke="#8a6d00" stroke-width="1.5">'
+  + '<path d="M100 70 C95 95 100 120 112 135 L175 135 C190 120 198 105 200 88 L172 88 C165 105 155 115 140 118 C122 120 112 110 108 95 C105 85 104 78 100 70 Z"/>'
+  + '<path d="M100 70 C90 62 84 70 88 80 C92 88 100 84 100 76 Z"/>'
+  + '</g>'
+  + '<path d="M118 120 C130 128 150 128 168 118" fill="none" stroke="#8a6d00" stroke-width="1.5"/>'
+  + '<path d="M112 108 C128 116 148 116 176 104" fill="none" stroke="#8a6d00" stroke-width="1.2"/>'
+  + '<path d="M0 168 C25 152 40 150 55 160 C68 168 75 150 88 152 C100 154 104 138 118 136 C132 134 138 148 150 148 C162 148 166 134 180 138 C192 142 198 158 212 158 C228 158 236 148 252 152 C268 156 282 166 300 158 L300 200 L0 200 Z" fill="#ffffff"/>'
+  + '<path d="M0 174 C25 158 40 156 55 166 C68 174 75 156 88 158 C100 160 104 144 118 142 C132 140 138 154 150 154 C162 154 166 140 180 144 C192 148 198 164 212 164 C228 164 236 154 252 158 C268 162 282 172 300 164 L300 200 L0 200 Z" fill="#1686c8"/>'
+  + '</svg>';
+
+/* ============ СОСТОЯНИЕ ============ */
+var DB_KEY = "gorodets_method_space_v14";
+var TOKEN_KEY = "yadisk_token_gorodets";
+var BASE_PATH = "Приложения/Городецкий округ";
+var DB = null;
+var currentUser = null;
+var diskToken = null;
+var ALLOWED_EXT = ["pdf","doc","docx","xls","xlsx","ppt","pptx","txt","csv","rtf","odt","ods"];
+var MAX_SIZE = 1024 * 1024 * 1024;
+
+function defaultDB(){
+  return {
+    passwords: { employee: EMPLOYEE_PASS, admin: ADMIN_PASS },
+    folders: [
+      {id:"grg",  name:"Головная рабочая группа", icon:"🏛️", desc:"Ключевые решения, дорожные карты, отчёты", color:"#1b3a6b"},
+      {id:"rg1",  name:"РГ: ЖКХ и экология", icon:"🌿", desc:"Рабочая группа по внедрению бережливых технологий в области ЖКХ и экологии", color:"#2a5298"},
+      {id:"rg2",  name:"РГ: образование, культура, спорт, соцполитика", icon:"🎓", desc:"Рабочая группа по образованию, культуре, спорту, социальной и молодёжной политике", color:"#c8a24a"},
+      {id:"rg3",  name:"РГ: экономика, инвестиции и сельское хозяйство", icon:"📈", desc:"Профильное направление бизнес-инкубатора (Приложение 4, ред. пост. № 497 от 12.02.2026)", color:"#1686c8"},
+      {id:"rg4",  name:"РГ: капстроительство и муниципальное имущество", icon:"🏗️", desc:"Капитальное строительство, управление имуществом и земельными ресурсами", color:"#7c3aed"},
+      {id:"rg5",  name:"РГ: финансы и бухгалтерский учёт", icon:"💰", desc:"Управление финансами, бухгалтерский учёт и отчётность", color:"#15803d"},
+      {id:"rg6",  name:"РГ: оргпротокол, муниципальная служба, ИТ", icon:"🖥️", desc:"Организационно-протокольная работа, кадры, информационные технологии", color:"#b45309"},
+      {id:"proj", name:"Проектные группы", icon:"📁", desc:"Карточки проектов оптимизации процессов и внедрения бережливых технологий", color:"#9d174d"}
+    ],
+    logs: []
+  };
+}
+
+/* ============ localStorage ============ */
+function loadDB(){
+  try{
+    var raw = localStorage.getItem(DB_KEY);
+    if(!raw) return defaultDB();
+    var p = JSON.parse(raw);
+    if(!p || !p.passwords || !p.folders) return defaultDB();
+    return p;
+  }catch(e){ return defaultDB(); }
+}
+function saveDB(){
+  try{ localStorage.setItem(DB_KEY, JSON.stringify(DB)); }catch(e){ console.warn(e); }
+}
+function log(action){
+  try{
+    DB.logs.unshift({date:new Date().toLocaleString("ru-RU"), user: currentUser ? currentUser.name : "—", action: action});
+    if(DB.logs.length > 300) DB.logs.length = 300;
+    saveDB();
+  }catch(e){}
+}
+
+/* ============ ТИПЫ ФАЙЛОВ ============ */
+function extOf(name){ var i = name.lastIndexOf("."); return i>=0 ? name.slice(i+1).toLowerCase() : ""; }
+function fileKind(name){
+  var e = extOf(name);
+  if(e === "pdf") return "pdf";
+  if(["doc","docx","rtf","odt"].indexOf(e) >= 0) return "word";
+  if(["xls","xlsx","ods","csv"].indexOf(e) >= 0) return "excel";
+  if(["ppt","pptx"].indexOf(e) >= 0) return "powerpoint";
+  if(e === "txt") return "txt";
+  return "other";
+}
+function kindIcon(name){ return {pdf:"📕",word:"📘",excel:"📗",powerpoint:"🟧",txt:"📄",other:"📎"}[fileKind(name)]; }
+function kindLabel(name){ return {pdf:"PDF",word:"Word",excel:"Excel",powerpoint:"PowerPoint",txt:"Текст",other:"Файл"}[fileKind(name)]; }
+function validateFile(file){
+  if(!file) return "Файл не выбран.";
+  var e = extOf(file.name);
+  if(ALLOWED_EXT.indexOf(e) < 0) return "Формат ." + e + " не поддерживается.";
+  if(file.size > MAX_SIZE) return "Файл больше 1 ГБ.";
+  return null;
+}
+
+/* ============ ЯНДЕКС.ДИСК API ============ */
+function ydiskHeaders(){ return { "Authorization": "OAuth " + diskToken }; }
+function loadToken(){
+  try{ diskToken = localStorage.getItem(TOKEN_KEY) || null; }catch(e){ diskToken = null; }
+}
+function saveToken(t){
+  diskToken = t;
+  try{ localStorage.setItem(TOKEN_KEY, t); }catch(e){}
+}
+function clearToken(){
+  diskToken = null;
+  try{ localStorage.removeItem(TOKEN_KEY); }catch(e){}
+}
+function ydiskGet(path, params){
+  var url = "https://cloud-api.yandex.net/v1/disk" + path;
+  if(params){
+    var qs = [];
+    for(var k in params){ if(params[k] !== undefined) qs.push(encodeURIComponent(k) + "=" + encodeURIComponent(params[k])); }
+    if(qs.length) url += "?" + qs.join("&");
+  }
+  return fetch(url, { headers: ydiskHeaders() }).then(function(r){
+    if(!r.ok) return r.text().then(function(t){ throw new Error("Яндекс.Диск " + r.status + ": " + t); });
+    return r.json();
+  });
+}
+function ydiskPut(path, params){
+  var url = "https://cloud-api.yandex.net/v1/disk" + path;
+  if(params){
+    var qs = [];
+    for(var k in params){ if(params[k] !== undefined) qs.push(encodeURIComponent(k) + "=" + encodeURIComponent(params[k])); }
+    if(qs.length) url += "?" + qs.join("&");
+  }
+  return fetch(url, { method:"PUT", headers: ydiskHeaders() }).then(function(r){
+    if(!r.ok) return r.text().then(function(t){ throw new Error("Яндекс.Диск " + r.status + ": " + t); });
+    return r;
+  });
+}
+function ydiskDelete(path, params){
+  var url = "https://cloud-api.yandex.net/v1/disk" + path;
+  if(params){
+    var qs = [];
+    for(var k in params){ if(params[k] !== undefined) qs.push(encodeURIComponent(k) + "=" + encodeURIComponent(params[k])); }
+    if(qs.length) url += "?" + qs.join("&");
+  }
+  return fetch(url, { method:"DELETE", headers: ydiskHeaders() }).then(function(r){
+    if(!r.ok) return r.text().then(function(t){ throw new Error("Яндекс.Диск " + r.status + ": " + t); });
+    return r;
+  });
+}
+function ydiskExists(path){
+  return ydiskGet("/resources", { path: path, fields: "name,type" })
+    .then(function(){ return true; })
+    .catch(function(){ return false; });
+}
+function ensureDiskPath(fullPath){
+  var parts = fullPath.split("/").filter(function(p){ return p; });
+  var current = "";
+  var chain = Promise.resolve();
+  parts.forEach(function(part){
+    current = current ? current + "/" + part : part;
+    var pathToCreate = current;
+    chain = chain.then(function(){
+      return ydiskExists(pathToCreate).then(function(exists){
+        if(exists) return;
+        return ydiskPut("/resources", { path: pathToCreate }).catch(function(err){
+          var msg = err.message || "";
+          if(msg.indexOf("409") >= 0) return;
+          throw err;
+        });
+      });
+    });
+  });
+  return chain;
+}
+function ydiskUpload(localPath, file){
+  var parent = localPath.substring(0, localPath.lastIndexOf("/"));
+  return ensureDiskPath(parent).then(function(){
+    return ydiskGet("/resources/upload", { path: localPath, overwrite: "true" });
+  }).then(function(info){
+    return fetch(info.href, { method:"PUT", body: file }).then(function(r){
+      if(!r.ok) throw new Error("Ошибка загрузки на Яндекс.Диск: " + r.status);
+      return true;
+    });
+  });
+}
+function ydiskList(localPath){
+  return ydiskGet("/resources", { path: localPath, limit: 1000 }).then(function(res){
+    if(!res._embedded || !res._embedded.items) return [];
+    return res._embedded.items;
+  }).catch(function(err){
+    return ensureDiskPath(localPath).then(function(){ return []; }).catch(function(){ return []; });
+  });
+}
+function ydiskDownloadUrl(localPath){
+  return ydiskGet("/resources/download", { path: localPath }).then(function(info){ return info.href; });
+}
+
+/* ============ ВХОД (пароли скрыты, кнопок быстрого входа нет) ============ */
+function doLogin(){
+  var inp = document.getElementById("loginPass");
+  var err = document.getElementById("loginErr");
+  err.classList.add("hidden");
+  var p = (inp.value || "").trim();
+
+  var adminPass = (DB && DB.passwords && DB.passwords.admin) ? DB.passwords.admin : ADMIN_PASS;
+  var empPass   = (DB && DB.passwords && DB.passwords.employee) ? DB.passwords.employee : EMPLOYEE_PASS;
+
+  if(p === adminPass || p === ADMIN_PASS){
+    currentUser = {name:"Разработчик (администратор)", role:"admin"};
+  } else if(p === empPass || p === EMPLOYEE_PASS){
+    currentUser = {name:"Сотрудник администрации", role:"employee"};
+  } else {
+    err.textContent = "Неверный пароль.";
+    err.classList.remove("hidden");
+    return;
+  }
+
+  log("Вход в систему");
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("whoami").innerHTML = '<b>' + currentUser.name + '</b> <span class="badge '
+    + (currentUser.role==='admin'?'admin':'') + '">' + (currentUser.role==='admin'?'Администратор':'Сотрудник') + '</span>';
+
+  document.getElementById("tab-log").classList.toggle("hidden", currentUser.role !== "admin");
+  document.getElementById("tab-users").classList.toggle("hidden", currentUser.role !== "admin");
+  document.getElementById("tab-disk").classList.toggle("hidden", currentUser.role !== "admin");
+
+  renderDash();
+  renderFolders();
+  renderMethod();
+  renderLog();
+  renderUsers();
+  showTab("dash");
+  updateDiskWarn();
+}
+
+function logout(){
+  log("Выход из системы");
+  currentUser = null;
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+  document.getElementById("loginPass").value = "";
+}
+
+/* ============ Вкладки ============ */
+function showTab(t){
+  ["dash","folders","method","log","users","disk"].forEach(function(x){
+    var v = document.getElementById("view-"+x);
+    var b = document.getElementById("tab-"+x);
+    if(v) v.classList.add("hidden");
+    if(b) b.classList.remove("active");
+  });
+  var v2 = document.getElementById("view-"+t);
+  var b2 = document.getElementById("tab-"+t);
+  if(v2) v2.classList.remove("hidden");
+  if(b2) b2.classList.add("active");
+}
+
+function updateDiskWarn(){
+  var w = document.getElementById("diskWarn");
+  if(!w) return;
+  if(diskToken){ w.classList.add("hidden"); return; }
+  w.classList.remove("hidden");
+  w.innerHTML = "⚠️ <b>Яндекс.Диск не подключён.</b> Загрузка и просмотр файлов недоступны. "
+    + "Администратор может подключить Диск на вкладке «Яндекс.Диск».";
+}
+
+/* ============ ДАШБОРД (колесико) ============ */
+function renderDash(){
+  var pie = document.getElementById("dashPie");
+  var legend = document.getElementById("dashLegend");
+  var totalEl = document.getElementById("dashTotal");
+  if(!pie || !legend) return;
+
+  // Собираем количество файлов по папкам
+  var folders = DB.folders;
+  var counts = {};
+  folders.forEach(function(f){ counts[f.id] = 0; });
+
+  function drawWithCounts(){
+    var total = 0;
+    folders.forEach(function(f){ total += counts[f.id] || 0; });
+    totalEl.textContent = total;
+
+    // SVG-пончик
+    var size = 240, cx = size/2, cy = size/2, r = 90, sw = 28;
+    var svg = '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">';
+    svg += '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="#e5e7eb" stroke-width="'+sw+'"/>';
+    if(total > 0){
+      var start = -Math.PI/2;
+      folders.forEach(function(f){
+        var c = counts[f.id] || 0;
+        if(c === 0) return;
+        var frac = c / total;
+        var end = start + frac * Math.PI * 2;
+        var large = frac > 0.5 ? 1 : 0;
+        var x1 = cx + r * Math.cos(start), y1 = cy + r * Math.sin(start);
+        var x2 = cx + r * Math.cos(end),   y2 = cy + r * Math.sin(end);
+        svg += '<path d="M '+x1+' '+y1+' A '+r+' '+r+' 0 '+large+' 1 '+x2+' '+y2+'" fill="none" stroke="'+f.color+'" stroke-width="'+sw+'" stroke-linecap="butt"/>';
+        start = end;
+      });
+    }
+    svg += '</svg>';
+    pie.innerHTML = svg;
+
+    // Легенда
+    var lg = "";
+    folders.forEach(function(f){
+      lg += '<div class="legend-item">'
+        + '<span class="legend-dot" style="background:'+f.color+'"></span>'
+        + '<span>'+f.name+'</span>'
+        + '<span class="legend-val">'+(counts[f.id]||0)+'</span>'
+        + '</div>';
+    });
+    legend.innerHTML = lg;
+  }
+
+  // Если Диск не подключён — рисуем нули
+  if(!diskToken){ drawWithCounts(); return; }
+
+  // Иначе подтягиваем списки по каждой папке
+  var chain = Promise.resolve();
+  folders.forEach(function(f){
+    chain = chain.then(function(){
+      return ydiskList(BASE_PATH + "/" + f.id).then(function(items){
+        counts[f.id] = items.filter(function(i){ return i.type === "file"; }).length;
+      }).catch(function(){ counts[f.id] = 0; });
+    });
+  });
+  chain.then(drawWithCounts).catch(drawWithCounts);
+}
+
+/* ============ Папки ============ */
+function renderFolders(){
+  var grid = document.getElementById("foldersGrid");
+  if(!grid) return;
+  grid.innerHTML = "";
+  DB.folders.forEach(function(f){
+    var el = document.createElement("div");
+    el.className = "folder";
+    el.innerHTML = '<div class="icon">' + f.icon + '</div><h3>' + f.name + '</h3>'
+      + '<div class="muted">' + f.desc + '</div><div class="count" data-count="' + f.id + '">📄 …</div>';
+    el.onclick = function(){ openFolder(f.id); };
+    grid.appendChild(el);
+  });
+  DB.folders.forEach(function(f){
+    if(!diskToken){
+      var c0 = grid.querySelector('[data-count="' + f.id + '"]');
+      if(c0) c0.textContent = "📄 —";
+      return;
+    }
+    ydiskList(BASE_PATH + "/" + f.id).then(function(items){
+      var c = grid.querySelector('[data-count="' + f.id + '"]');
+      if(c) c.textContent = "📄 " + items.filter(function(i){return i.type==="file";}).length + " файл(ов)";
+    });
+  });
+  var fv = document.getElementById("folderView");
+  if(fv) fv.classList.add("hidden");
+}
+
+function openFolder(id){
+  var f = DB.folders.filter(function(x){return x.id === id;})[0];
+  if(!f) return;
+  var box = document.getElementById("folderView");
+  box.classList.remove("hidden");
+  box.innerHTML =
+    '<div class="card">'
+    + '<div style="display:flex;align-items:center;gap:10px">'
+    + '<span style="font-size:26px">' + f.icon + '</span>'
+    + '<div><h2 style="margin:0">' + f.name + '</h2><div class="muted">' + f.desc + '</div></div>'
+    + '<button type="button" class="ghost small" style="margin-left:auto" id="btnBackFolders">← К списку папок</button>'
+    + '</div>'
+    + '<div id="folderFiles" style="margin-top:16px"><div class="muted">Загрузка списка файлов с Яндекс.Диска…</div></div>'
+    + '<div style="margin-top:16px;border-top:1px dashed var(--line);padding-top:16px">'
+    + '<h3>Загрузить проект в папку</h3>'
+    + '<div class="grid cols-2">'
+    + '<div class="field"><label>Название проекта / документа</label><input id="upName" type="text" placeholder="Например, Оптимизация процесса согласования заявок"></div>'
+    + '<div class="field"><label>Файл</label><input id="upFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.odt,.ods"><div class="hint">PDF, Word, Excel, PowerPoint, TXT/CSV, RTF, ODT/ODS. До 1 ГБ.</div></div>'
+    + '</div>'
+    + '<button type="button" id="btnUploadFolder">Загрузить</button>'
+    + '<div id="upMsg" class="hint"></div>'
+    + '<div class="progress hidden" id="upProg"><div></div></div>'
+    + '</div></div>';
+
+  document.getElementById("btnBackFolders").onclick = function(){ renderFolders(); };
+  document.getElementById("btnUploadFolder").onclick = function(){ uploadToFolder(f.id); };
+  renderFolderFiles(id);
+}
+
+function renderFolderFiles(folderId){
+  var cont = document.getElementById("folderFiles");
+  if(!cont) return;
+  if(!diskToken){ cont.innerHTML = '<div class="warn">Яндекс.Диск не подключён. Подключите его на вкладке «Яндекс.Диск».</div>'; return; }
+  ydiskList(BASE_PATH + "/" + folderId).then(function(items){
+    if(!items.length){ cont.innerHTML = '<div class="muted">В папке пока нет материалов.</div>'; return; }
+    cont.innerHTML = "";
+    items.forEach(function(item){
+      if(item.type !== "file") return;
+      var el = document.createElement("div");
+      el.className = "file";
+      var canDelete = currentUser && currentUser.role === "admin";
+      var fileName = item.name;
+      var k = fileKind(fileName);
+      var previewBtn = "";
+      if(k === "pdf") previewBtn = '<button type="button" class="ghost small" data-act="pdf" data-path="' + item.path + '">Открыть</button>';
+      if(k === "txt") previewBtn = '<button type="button" class="ghost small" data-act="txt" data-path="' + item.path + '">Просмотр</button>';
+      var sizeKb = item.size ? (item.size/1024).toFixed(1) + ' КБ' : '';
+      el.innerHTML =
+        '<span style="font-size:22px">' + kindIcon(fileName) + '</span>'
+        + '<div><div class="name">' + fileName + ' <span class="badge">' + kindLabel(fileName) + '</span></div>'
+        + '<div class="meta">' + sizeKb + ' · ' + (item.modified || '') + '</div></div>'
+        + '<div class="actions">' + previewBtn
+        + '<button type="button" class="ghost small" data-act="dl" data-path="' + item.path + '">Скачать</button>'
+        + (canDelete ? '<button type="button" class="danger small" data-act="del" data-path="' + item.path + '">Удалить</button>' : '')
+        + '</div>';
+      cont.appendChild(el);
+    });
+    cont.querySelectorAll("button[data-act]").forEach(function(btn){
+      btn.onclick = function(){
+        var act = btn.getAttribute("data-act");
+        var path = btn.getAttribute("data-path");
+        if(act === "pdf" || act === "txt" || act === "dl") diskDownload(path, act);
+        if(act === "del") diskDeleteFile(path, folderId);
+      };
+    });
+  }).catch(function(err){
+    cont.innerHTML = '<div class="err">Ошибка загрузки списка: ' + err.message + '</div>';
+  });
+}
+
+function uploadToFolder(folderId){
+  var nameEl = document.getElementById("upName");
+  var fileEl = document.getElementById("upFile");
+  var msg = document.getElementById("upMsg");
+  var prog = document.getElementById("upProg");
+  msg.className = "hint"; msg.textContent = "";
+  if(!nameEl.value.trim()){ msg.className="err"; msg.textContent="Укажите название."; return; }
+  if(!fileEl.files.length){ msg.className="err"; msg.textContent="Выберите файл."; return; }
+  var file = fileEl.files[0];
+  var bad = validateFile(file);
+  if(bad){ msg.className="err"; msg.textContent = bad; return; }
+  if(!diskToken){ msg.className="err"; msg.textContent="Яндекс.Диск не подключён."; return; }
+
+  var remoteName = nameEl.value.trim().replace(/[\\/:*?"<>|]/g, "_") + " — " + file.name;
+  var remotePath = BASE_PATH + "/" + folderId + "/" + remoteName;
+
+  prog.classList.remove("hidden");
+  var bar = prog.querySelector("div");
+  bar.style.width = "20%";
+
+  ydiskUpload(remotePath, file).then(function(){
+    bar.style.width = "100%";
+    log('Загрузил ' + kindLabel(file.name) + ' «' + remoteName + '» на Яндекс.Диск');
+    setTimeout(function(){ prog.classList.add("hidden"); openFolder(folderId); renderDash(); }, 300);
+  }).catch(function(err){
+    prog.classList.add("hidden");
+    msg.className = "err";
+    msg.textContent = "Ошибка загрузки: " + err.message;
+  });
+}
+
+function diskDeleteFile(path, folderId){
+  if(!currentUser || currentUser.role !== "admin"){ alert("Удаление доступно только разработчику."); return; }
+  if(!confirm("Удалить файл с Яндекс.Диска?")) return;
+  ydiskDelete("/resources", { path: path, permanently: "true" }).then(function(){
+    log("Удалил файл " + path);
+    renderFolderFiles(folderId);
+    renderDash();
+  }).catch(function(err){ alert("Ошибка удаления: " + err.message); });
+}
+
+function diskDownload(path, act){
+  ydiskDownloadUrl(path).then(function(href){
+    if(act === "dl"){
+      var a = document.createElement("a");
+      a.href = href; a.download = path.split("/").pop();
+      document.body.appendChild(a); a.click(); a.remove();
+      return;
+    }
+    if(act === "pdf"){ window.open(href, "_blank"); return; }
+    if(act === "txt"){
+      fetch(href).then(function(r){ return r.text(); }).then(function(text){
+        var modal = document.createElement("div");
+        modal.style.cssText = "position:fixed;inset:0;background:rgba(15,25,45,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px";
+        modal.innerHTML = '<div class="card" style="max-width:600px;width:100%"><h3>' + path.split("/").pop() + '</h3><div class="preview">' + text.replace(/</g,"&lt;") + '</div><div style="text-align:right;margin-top:12px"><button type="button" id="btnCloseModal">Закрыть</button></div></div>';
+        modal.onclick = function(e){ if(e.target === modal) modal.remove(); };
+        document.body.appendChild(modal);
+        document.getElementById("btnCloseModal").onclick = function(){ modal.remove(); };
+      });
+    }
+  }).catch(function(err){ alert("Ошибка скачивания: " + err.message); });
+}
+
+/* ============ Методические материалы ============ */
+function renderMethod(){
+  var cont = document.getElementById("methodList");
+  if(!cont) return;
+  if(!diskToken){ cont.innerHTML = '<div class="warn">Яндекс.Диск не подключён.</div>'; return; }
+  ydiskList(BASE_PATH + "/method").then(function(items){
+    if(!items.length){ cont.innerHTML = '<div class="muted">Методические материалы ещё не загружены.</div>'; return; }
+    cont.innerHTML = "";
+    items.forEach(function(item){
+      if(item.type !== "file") return;
+      var el = document.createElement("div");
+      el.className = "file";
+      var canDelete = currentUser && currentUser.role === "admin";
+      var fileName = item.name;
+      var k = fileKind(fileName);
+      var previewBtn = "";
+      if(k === "pdf") previewBtn = '<button type="button" class="ghost small" data-act="pdf" data-path="' + item.path + '">Открыть</button>';
+      if(k === "txt") previewBtn = '<button type="button" class="ghost small" data-act="txt" data-path="' + item.path + '">Просмотр</button>';
+      var sizeKb = item.size ? (item.size/1024).toFixed(1) + ' КБ' : '';
+      el.innerHTML =
+        '<span style="font-size:22px">' + kindIcon(fileName) + '</span>'
+        + '<div><div class="name">' + fileName + ' <span class="badge">' + kindLabel(fileName) + '</span></div>'
+        + '<div class="meta">' + sizeKb + ' · ' + (item.modified || '') + '</div></div>'
+        + '<div class="actions">' + previewBtn
+        + '<button type="button" class="ghost small" data-act="dl" data-path="' + item.path + '">Скачать</button>'
+        + (canDelete ? '<button type="button" class="danger small" data-act="delm" data-path="' + item.path + '">Удалить</button>' : '')
+        + '</div>';
+      cont.appendChild(el);
+    });
+    cont.querySelectorAll("button[data-act]").forEach(function(btn){
+      btn.onclick = function(){
+        var act = btn.getAttribute("data-act");
+        var path = btn.getAttribute("data-path");
+        if(act === "pdf" || act === "txt" || act === "dl") diskDownload(path, act);
+        if(act === "delm") diskDeleteMethod(path);
+      };
+    });
+  }).catch(function(err){
+    cont.innerHTML = '<div class="err">Ошибка загрузки: ' + err.message + '</div>';
+  });
+}
+
+function uploadMethod(){
+  var nameEl = document.getElementById("methodName");
+  var fileEl = document.getElementById("methodFile");
+  var msg = document.getElementById("methodMsg");
+  var prog = document.getElementById("methodProg");
+  msg.className = "hint"; msg.textContent = "";
+  if(!nameEl.value.trim()){ msg.className="err"; msg.textContent="Укажите название."; return; }
+  if(!fileEl.files.length){ msg.className="err"; msg.textContent="Выберите файл."; return; }
+  var file = fileEl.files[0];
+  var bad = validateFile(file);
+  if(bad){ msg.className="err"; msg.textContent = bad; return; }
+  if(!diskToken){ msg.className="err"; msg.textContent="Яндекс.Диск не подключён."; return; }
+
+  var remoteName = nameEl.value.trim().replace(/[\\/:*?"<>|]/g, "_") + " — " + file.name;
+  var remotePath = BASE_PATH + "/method/" + remoteName;
+
+  prog.classList.remove("hidden");
+  var bar = prog.querySelector("div");
+  bar.style.width = "20%";
+
+  ydiskUpload(remotePath, file).then(function(){
+    bar.style.width = "100%";
+    log('Загрузил методический ' + kindLabel(file.name) + ' «' + remoteName + '» на Яндекс.Диск');
+    nameEl.value = ""; fileEl.value = "";
+    setTimeout(function(){ prog.classList.add("hidden"); renderMethod(); }, 300);
+  }).catch(function(err){
+    prog.classList.add("hidden");
+    msg.className = "err";
+    msg.textContent = "Ошибка загрузки: " + err.message;
+  });
+}
+
+function diskDeleteMethod(path){
+  if(!currentUser || currentUser.role !== "admin"){ alert("Только разработчик."); return; }
+  if(!confirm("Удалить методический материал с Яндекс.Диска?")) return;
+  ydiskDelete("/resources", { path: path, permanently: "true" }).then(function(){
+    log("Удалил методический материал " + path);
+    renderMethod();
+  }).catch(function(err){ alert("Ошибка удаления: " + err.message); });
+}
+
+/* ============ Журнал / пароли ============ */
+function renderLog(){
+  var cont = document.getElementById("logList");
+  if(!cont) return;
+  if(!DB.logs.length){ cont.innerHTML = '<div class="muted">Журнал пуст.</div>'; return; }
+  cont.innerHTML = DB.logs.map(function(l){
+    return '<div class="log-row"><b>' + l.date + '</b><span>' + l.user + '</span><span>' + l.action + '</span></div>';
+  }).join("");
+}
+
+function renderUsers(){
+  var cont = document.getElementById("usersList");
+  if(!cont) return;
+  // Пароли скрыты — показываем только роли
+  cont.innerHTML =
+    '<div class="file"><span style="font-size:20px">👤</span><div><div class="name">Сотрудники администрации</div>'
+    + '<div class="meta">роль: сотрудник · общий пароль: <b>••••••••</b> (скрыт)</div></div></div>'
+    + '<div class="file"><span style="font-size:20px">🛠️</span><div><div class="name">Разработчик (администратор)</div>'
+    + '<div class="meta">роль: администратор · пароль: <b>••••••••</b> (скрыт)</div></div></div>';
+}
+function changePassword(){
+  var role = document.getElementById("pwRole").value;
+  var val = document.getElementById("pwNew").value.trim();
+  if(!val){ alert("Введите новый пароль."); return; }
+  DB.passwords[role] = val;
+  saveDB(); log("Сменил пароль для роли " + role);
+  document.getElementById("pwNew").value = "";
+  renderUsers();
+  alert("Пароль изменён.");
+}
+
+/* ============ Яндекс.Диск: вкладка ============ */
+function updateDiskTab(){
+  var inp = document.getElementById("diskToken");
+  if(inp && diskToken) inp.value = diskToken;
+}
+function saveTokenFromInput(){
+  var val = (document.getElementById("diskToken").value || "").trim();
+  var msg = document.getElementById("diskMsg");
+  if(!val){ msg.className="err"; msg.textContent="Введите токен."; return; }
+  saveToken(val);
+  msg.className="ok"; msg.textContent="Токен сохранён в браузере.";
+  updateDiskWarn();
+  renderDash();
+  renderFolders();
+}
+function testToken(){
+  var msg = document.getElementById("diskMsg");
+  if(!diskToken){ msg.className="err"; msg.textContent="Сначала сохраните токен."; return; }
+  msg.className="hint"; msg.textContent="Проверка…";
+  ydiskGet("/").then(function(info){
+    var gb = function(b){ return (b/1024/1024/1024).toFixed(2); };
+    msg.className="ok";
+    msg.textContent = "Подключение успешно. Использовано " + gb(info.used_space) + " ГБ из " + gb(info.total_space) + " ГБ.";
+    renderDash();
+    renderFolders();
+  }).catch(function(err){
+    msg.className="err";
+    msg.textContent = "Ошибка: " + err.message;
+  });
+}
+function disconnectDisk(){
+  if(!confirm("Отключить Яндекс.Диск в этом браузере?")) return;
+  clearToken();
+  var msg = document.getElementById("diskMsg");
+  msg.className="hint"; msg.textContent="Диск отключён.";
+  updateDiskTab();
+  updateDiskWarn();
+  renderDash();
+  renderFolders();
+}
+
+function prepareFolders(){
+  var msg = document.getElementById("prepareMsg");
+  if(!diskToken){ msg.className="err"; msg.textContent="Сначала сохраните токен."; return; }
+  msg.className="hint"; msg.textContent="Создаю структуру папок…";
+  var ids = DB.folders.map(function(f){ return f.id; }).concat(["method"]);
+  var chain = Promise.resolve();
+  var created = [];
+  var failed = [];
+
+  ids.forEach(function(id){
+    var path = BASE_PATH + "/" + id;
+    chain = chain.then(function(){
+      return ensureDiskPath(path).then(function(){
+        created.push(id);
+      }).catch(function(err){
+        failed.push(id + ": " + err.message);
+      });
+    });
+  });
+
+  chain.then(function(){
+    if(failed.length){
+      msg.className="err";
+      msg.innerHTML = "Создано: " + created.join(", ") + "<br>Ошибки:<br>" + failed.join("<br>");
+    } else {
+      msg.className="ok";
+      msg.textContent = "Готово. Созданы/проверены папки: " + created.join(", ");
+    }
+    renderDash();
+    renderFolders();
+    renderMethod();
+  });
+}
+
+/* ============ Инициализация ============ */
+function init(){
+  ["emblemHeader","emblemHeader2","emblemLogin"].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.innerHTML = EMBLEM_SVG;
+  });
+
+  loadToken();
+  DB = loadDB();
+  if(!DB.passwords) DB.passwords = { employee: EMPLOYEE_PASS, admin: ADMIN_PASS };
+  saveDB();
+
+  document.getElementById("btnLogin").onclick = doLogin;
+  document.getElementById("loginPass").addEventListener("keydown", function(e){
+    if(e.key === "Enter") doLogin();
+  });
+  document.getElementById("btnLogout").onclick = logout;
+
+  document.getElementById("tab-dash").onclick    = function(){ showTab("dash"); renderDash(); };
+  document.getElementById("tab-folders").onclick = function(){ showTab("folders"); };
+  document.getElementById("tab-method").onclick  = function(){ showTab("method"); };
+  document.getElementById("tab-log").onclick     = function(){ showTab("log"); };
+  document.getElementById("tab-users").onclick   = function(){ showTab("users"); };
+  document.getElementById("tab-disk").onclick    = function(){ showTab("disk"); updateDiskTab(); };
+
+  document.getElementById("btnUploadMethod").onclick = uploadMethod;
+  document.getElementById("btnChangePw").onclick = changePassword;
+
+  document.getElementById("btnSaveToken").onclick = saveTokenFromInput;
+  document.getElementById("btnTestToken").onclick = testToken;
+  document.getElementById("btnClearToken").onclick = disconnectDisk;
+  document.getElementById("btnPrepareFolders").onclick = prepareFolders;
+}
+
+if(document.readyState === "loading"){
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
