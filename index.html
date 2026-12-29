@@ -29,7 +29,6 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
   .grid{display:grid;gap:18px}
   .cols-2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
-  /* ==== ПАПКИ КРУПНЕЕ ==== */
   .cols-3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
   h2{color:var(--blue);font-size:18px;margin:0 0 12px}
   h3{font-size:15.5px;margin:0 0 8px}
@@ -46,13 +45,12 @@
   .file .actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
   .badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11.5px;background:#e8eef8;color:var(--blue);border:1px solid #cfdcef}
   .badge.admin{background:#fdf3d8;color:#7a5a10;border-color:#e6d293}
-  .badge.type-ppt{background:#fff1e0;color:#9a4a00;border-color:#f5cfa0}
   .login-wrap{max-width:440px;margin:40px auto}
   .login-emblem{display:flex;justify-content:center;margin-bottom:14px}
   .login-emblem svg{width:140px;height:95px;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
   .field{margin-bottom:12px}
   label{display:block;font-size:13px;margin-bottom:4px;color:var(--blue);font-weight:600}
-  input[type=text],input[type=password],input[type=file],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:5px;font-size:14px;font-family:inherit}
+  input[type=text],input[type=password],input[type=file],input[type=number],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:5px;font-size:14px;font-family:inherit}
   .hint{font-size:12px;color:var(--muted);margin-top:4px}
   .err{color:var(--danger);font-size:13px;margin-top:8px}
   .ok{color:var(--ok);font-size:13px;margin-top:8px}
@@ -69,7 +67,7 @@
   .progress{height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-top:8px}
   .progress > div{height:100%;width:0;background:var(--blue2);transition:width .15s}
 
-  /* ===== ДАШБОРД ===== */
+  /* Дашборд */
   .dash-wrap{display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:center}
   @media(max-width:700px){ .dash-wrap{grid-template-columns:1fr} }
   .dash-total{font-size:46px;font-weight:700;color:var(--blue);line-height:1}
@@ -82,6 +80,29 @@
   .legend-item.leader .legend-val{color:#8a5a00}
   .leader-star{font-size:13px;margin-left:4px}
   .pie-note{font-size:12px;color:var(--muted);margin-top:6px;text-align:center}
+
+  /* Бережливые инструменты */
+  .tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+  .tool-card h3{margin-top:0}
+  .tool-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tool-result{background:#eef6ff;border:1px solid #bfd6f5;border-radius:8px;padding:12px;margin-top:12px;font-size:14px;color:var(--blue)}
+  .tool-result b{font-size:18px}
+  .eisen{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .quad{border:1px solid var(--line);border-radius:8px;padding:10px;min-height:130px;background:#fff}
+  .quad h4{margin:0 0 8px;font-size:13px;color:var(--blue)}
+  .quad.q1{background:#e8f4ea;border-color:#b7e2c4}
+  .quad.q2{background:#e8eef8;border-color:#cfdcef}
+  .quad.q3{background:#fff7e6;border-color:#f0d58c}
+  .quad.q4{background:#fde8e8;border-color:#f5c2c2}
+  .task{display:flex;align-items:center;gap:6px;font-size:13px;padding:4px 0;border-bottom:1px dashed #e5e7eb}
+  .task button{padding:2px 7px;font-size:11px}
+  .muda-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+  .muda-item input{margin-top:3px}
+  .muda-item b{display:block;color:var(--blue)}
+  .muda-item span{font-size:12px;color:var(--muted)}
+  .five-why input{margin-bottom:8px}
+  .pdca-row{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:start;margin-bottom:8px}
+  .pdca-row b{color:var(--blue);font-size:13px;padding-top:8px}
 </style>
 </head>
 <body>
@@ -132,9 +153,10 @@
       <button type="button" id="tab-dash" class="active">Дашборд</button>
       <button type="button" id="tab-folders">Папки и проекты</button>
       <button type="button" id="tab-method">Методические материалы</button>
+      <button type="button" id="tab-tools">Бережливые инструменты</button>
       <button type="button" id="tab-log" class="hidden">Журнал действий</button>
       <button type="button" id="tab-users" class="hidden">Пароли</button>
-      <button type="button" id="tab-disk" class="hidden">Яндекс.Диск</button>
+      <button type="button" id="tab-disk">Яндекс.Диск</button>
     </nav>
 
     <div id="diskWarn" class="warn hidden"></div>
@@ -185,6 +207,90 @@
       </div>
     </section>
 
+    <!-- БЕРЕЖЛИВЫЕ ИНСТРУМЕНТЫ -->
+    <section id="view-tools" class="hidden">
+      <div class="card" style="margin-bottom:18px">
+        <h2>🛠️ Бережливые инструменты</h2>
+        <p class="muted">Интерактивные помощники для проектов оптимизации процессов. Данные сохраняются в этом браузере (localStorage).</p>
+      </div>
+
+      <div class="tools-grid">
+        <!-- Калькулятор экономии времени -->
+        <div class="card tool-card">
+          <h3>⏱ Калькулятор экономии времени</h3>
+          <div class="tool-row">
+            <div class="field"><label>Было, мин</label><input id="calcBefore" type="number" min="0" value="30"></div>
+            <div class="field"><label>Стало, мин</label><input id="calcAfter" type="number" min="0" value="10"></div>
+          </div>
+          <div class="field"><label>Повторений в месяц</label><input id="calcRep" type="number" min="0" value="100"></div>
+          <button type="button" id="btnCalc">Рассчитать</button>
+          <div class="tool-result hidden" id="calcResult"></div>
+        </div>
+
+        <!-- 5 почему -->
+        <div class="card tool-card five-why">
+          <h3>❓ Анализ «5 почему»</h3>
+          <div class="field"><label>Проблема</label><input id="whyProblem" type="text" placeholder="Например, долгая подготовка ответа"></div>
+          <div class="field"><label>Почему 1</label><input id="why1" type="text"></div>
+          <div class="field"><label>Почему 2</label><input id="why2" type="text"></div>
+          <div class="field"><label>Почему 3</label><input id="why3" type="text"></div>
+          <div class="field"><label>Почему 4</label><input id="why4" type="text"></div>
+          <div class="field"><label>Почему 5</label><input id="why5" type="text"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" id="btnWhySave">Сохранить</button>
+            <button type="button" class="ghost" id="btnWhyClear">Очистить</button>
+          </div>
+          <div class="hint" id="whyMsg"></div>
+        </div>
+
+        <!-- 7 потерь -->
+        <div class="card tool-card">
+          <h3>🗑 7 видов потерь (muda)</h3>
+          <div id="mudaList"></div>
+          <div class="hint" id="mudaMsg" style="margin-top:8px"></div>
+        </div>
+
+        <!-- Матрица Эйзенхауэра -->
+        <div class="card tool-card">
+          <h3>📌 Матрица приоритизации</h3>
+          <div class="field">
+            <label>Новая задача</label>
+            <div style="display:flex;gap:8px">
+              <input id="eisenText" type="text" placeholder="Название задачи">
+              <select id="eisenQuad" style="max-width:200px">
+                <option value="q1">Важно и срочно</option>
+                <option value="q2">Важно, не срочно</option>
+                <option value="q3">Срочно, не важно</option>
+                <option value="q4">Не важно и не срочно</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" id="btnEisenAdd">Добавить</button>
+          <div class="eisen">
+            <div class="quad q1"><h4>🔥 Важно и срочно</h4><div id="q1List"></div></div>
+            <div class="quad q2"><h4>📅 Важно, не срочно</h4><div id="q2List"></div></div>
+            <div class="quad q3"><h4>⚡ Срочно, не важно</h4><div id="q3List"></div></div>
+            <div class="quad q4"><h4>🗑 Не важно и не срочно</h4><div id="q4List"></div></div>
+          </div>
+        </div>
+
+        <!-- PDCA -->
+        <div class="card tool-card" style="grid-column:1/-1">
+          <h3>🔄 Карточка проекта PDCA</h3>
+          <div class="pdca-row"><b>Plan</b><textarea id="pdcaPlan" rows="2" placeholder="Что планируем сделать?"></textarea></div>
+          <div class="pdca-row"><b>Do</b><textarea id="pdcaDo" rows="2" placeholder="Что сделали?"></textarea></div>
+          <div class="pdca-row"><b>Check</b><textarea id="pdcaCheck" rows="2" placeholder="Что проверили / измерили?"></textarea></div>
+          <div class="pdca-row"><b>Act</b><textarea id="pdcaAct" rows="2" placeholder="Что закрепили / изменили?"></textarea></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" id="btnPdcaSave">Сохранить</button>
+            <button type="button" class="ghost" id="btnPdcaExport">Скачать .txt</button>
+            <button type="button" class="ghost" id="btnPdcaClear">Очистить</button>
+          </div>
+          <div class="hint" id="pdcaMsg"></div>
+        </div>
+      </div>
+    </section>
+
     <section id="view-log" class="hidden">
       <div class="card"><h2>Журнал действий</h2><div id="logList"></div></div>
     </section>
@@ -210,7 +316,7 @@
     <section id="view-disk" class="hidden">
       <div class="card">
         <h2>☁️ Подключение Яндекс.Диска</h2>
-        <p class="muted">Токен хранится только в этом браузере (localStorage) и не записывается в код сайта. Файлы загружаются в папку <code>Приложения/Городецкий округ/</code> на вашем Диске.</p>
+        <p class="muted">Токен хранится в этом браузере. Если в коде задан общий токен (CONFIG.DISK_TOKEN), он доступен всем устройствам.</p>
         <div class="field">
           <label>OAuth-токен Яндекс.Диска</label>
           <input id="diskToken" type="text" placeholder="Вставьте токен, полученный на Полигоне Яндекс.Диска">
@@ -236,6 +342,15 @@
 <script>
 "use strict";
 
+/* ============================================================
+   КОНФИГУРАЦИЯ
+   ============================================================ */
+var CONFIG = {
+  // Сюда можно вшить общий токен Яндекс.Диска (тогда он доступен всем устройствам).
+  // Оставьте пустую строку, чтобы токен вводился вручную в браузере.
+  DISK_TOKEN: ""
+};
+
 /* ============ ПАРОЛИ ============ */
 var EMPLOYEE_PASS = "Gorodets2024";
 var ADMIN_PASS    = "God2024Admin";
@@ -254,12 +369,14 @@ var EMBLEM_SVG = '<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" 
   + '</svg>';
 
 /* ============ СОСТОЯНИЕ ============ */
-var DB_KEY = "gorodets_method_space_v15";
+var DB_KEY = "gorodets_method_space_v16";
+var TOOLS_KEY = "gorodets_tools_v1";
 var TOKEN_KEY = "yadisk_token_gorodets";
 var BASE_PATH = "Приложения/Городецкий округ";
 var DB = null;
 var currentUser = null;
 var diskToken = null;
+var TOOLS = null;
 var ALLOWED_EXT = ["pdf","doc","docx","xls","xlsx","ppt","pptx","txt","csv","rtf","odt","ods"];
 var MAX_SIZE = 1024 * 1024 * 1024;
 
@@ -280,6 +397,15 @@ function defaultDB(){
   };
 }
 
+function defaultTools(){
+  return {
+    why: { problem:"", why1:"", why2:"", why3:"", why4:"", why5:"" },
+    muda: {},
+    eisen: { q1:[], q2:[], q3:[], q4:[] },
+    pdca: { plan:"", do:"", check:"", act:"" }
+  };
+}
+
 /* ============ localStorage ============ */
 function loadDB(){
   try{
@@ -292,6 +418,17 @@ function loadDB(){
 }
 function saveDB(){
   try{ localStorage.setItem(DB_KEY, JSON.stringify(DB)); }catch(e){ console.warn(e); }
+}
+function loadTools(){
+  try{
+    var raw = localStorage.getItem(TOOLS_KEY);
+    if(!raw) return defaultTools();
+    var p = JSON.parse(raw);
+    return Object.assign(defaultTools(), p);
+  }catch(e){ return defaultTools(); }
+}
+function saveTools(){
+  try{ localStorage.setItem(TOOLS_KEY, JSON.stringify(TOOLS)); }catch(e){}
 }
 function log(action){
   try{
@@ -325,7 +462,11 @@ function validateFile(file){
 /* ============ ЯНДЕКС.ДИСК API ============ */
 function ydiskHeaders(){ return { "Authorization": "OAuth " + diskToken }; }
 function loadToken(){
-  try{ diskToken = localStorage.getItem(TOKEN_KEY) || null; }catch(e){ diskToken = null; }
+  try{
+    diskToken = localStorage.getItem(TOKEN_KEY) || CONFIG.DISK_TOKEN || null;
+  }catch(e){
+    diskToken = CONFIG.DISK_TOKEN || null;
+  }
 }
 function saveToken(t){
   diskToken = t;
@@ -447,13 +588,13 @@ function doLogin(){
 
   document.getElementById("tab-log").classList.toggle("hidden", currentUser.role !== "admin");
   document.getElementById("tab-users").classList.toggle("hidden", currentUser.role !== "admin");
-  document.getElementById("tab-disk").classList.toggle("hidden", currentUser.role !== "admin");
 
   renderDash();
   renderFolders();
   renderMethod();
   renderLog();
   renderUsers();
+  renderTools();
   showTab("dash");
   updateDiskWarn();
 }
@@ -468,7 +609,7 @@ function logout(){
 
 /* ============ Вкладки ============ */
 function showTab(t){
-  ["dash","folders","method","log","users","disk"].forEach(function(x){
+  ["dash","folders","method","tools","log","users","disk"].forEach(function(x){
     var v = document.getElementById("view-"+x);
     var b = document.getElementById("tab-"+x);
     if(v) v.classList.add("hidden");
@@ -486,10 +627,10 @@ function updateDiskWarn(){
   if(diskToken){ w.classList.add("hidden"); return; }
   w.classList.remove("hidden");
   w.innerHTML = "⚠️ <b>Яндекс.Диск не подключён.</b> Загрузка и просмотр файлов недоступны. "
-    + "Администратор может подключить Диск на вкладке «Яндекс.Диск».";
+    + "Подключите Диск на вкладке «Яндекс.Диск» (токен выдаёт администратор).";
 }
 
-/* ============ ДАШБОРД (колесико с подсветкой лидера) ============ */
+/* ============ ДАШБОРД ============ */
 function renderDash(){
   var pie = document.getElementById("dashPie");
   var legend = document.getElementById("dashLegend");
@@ -506,7 +647,6 @@ function renderDash(){
     folders.forEach(function(f){ total += counts[f.id] || 0; });
     totalEl.textContent = total;
 
-    // Лидер — папка с максимумом файлов (если total > 0)
     var leaderId = null;
     var max = 0;
     folders.forEach(function(f){
@@ -516,13 +656,10 @@ function renderDash(){
     if(total === 0) leaderId = null;
 
     var size = 280, cx = size/2, cy = size/2, r = 100, sw = 30;
-
     var svg = '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">';
-    // Фон-кольцо
     svg += '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="#e5e7eb" stroke-width="'+sw+'"/>';
 
     if(total > 0){
-      // Считаем стартовые углы для каждого сегмента
       var start = -Math.PI/2;
       var segments = [];
       folders.forEach(function(f){
@@ -534,7 +671,6 @@ function renderDash(){
         start = end;
       });
 
-      // Сначала рисуем НЕ-лидеров, потом лидера сверху (чтобы подсветка была видна)
       var normal = segments.filter(function(s){ return s.f.id !== leaderId; });
       var leaders = segments.filter(function(s){ return s.f.id === leaderId; });
 
@@ -550,9 +686,7 @@ function renderDash(){
       normal.forEach(function(seg){
         svg += '<path d="'+arcPath(seg, r)+'" fill="none" stroke="'+seg.f.color+'" stroke-width="'+sw+'" stroke-linecap="butt"/>';
       });
-
       leaders.forEach(function(seg){
-        // Выдвигаем лидера чуть наружу + белая обводка + больше толщина
         var rLeader = r + 6;
         var swLeader = sw + 6;
         svg += '<path d="'+arcPath(seg, rLeader)+'" fill="none" stroke="#ffffff" stroke-width="'+(swLeader+6)+'" stroke-linecap="butt"/>';
@@ -562,7 +696,6 @@ function renderDash(){
     svg += '</svg>';
     pie.innerHTML = svg;
 
-    // Легенда с подсветкой лидера
     var lg = "";
     folders.forEach(function(f){
       var c = counts[f.id] || 0;
@@ -598,7 +731,7 @@ function renderDash(){
   chain.then(drawWithCounts).catch(drawWithCounts);
 }
 
-/* ============ Папки (крупные карточки) ============ */
+/* ============ Папки ============ */
 function renderFolders(){
   var grid = document.getElementById("foldersGrid");
   if(!grid) return;
@@ -843,6 +976,160 @@ function diskDeleteMethod(path){
   }).catch(function(err){ alert("Ошибка удаления: " + err.message); });
 }
 
+/* ============ БЕРЕЖЛИВЫЕ ИНСТРУМЕНТЫ ============ */
+var MUDA_ITEMS = [
+  {id:"over",  title:"Перепроизводство", desc:"Делаем больше, чем нужно, или раньше, чем нужно"},
+  {id:"wait",  title:"Ожидание", desc:"Простои из-за несогласованности, ожидания подписи, ответа"},
+  {id:"trans", title:"Лишняя транспортировка", desc:"Лишние перемещения документов, файлов, людей"},
+  {id:"proc",  title:"Излишняя обработка", desc:"Лишние согласования, дублирование, перепроверки"},
+  {id:"stock", title:"Излишние запасы", desc:"Накопленные «на всякий случай» документы, заявки, данные"},
+  {id:"move",  title:"Лишние перемещения", desc:"Лишние переходы сотрудников, поиск файлов и папок"},
+  {id:"defect",title:"Дефекты и переделки", desc:"Ошибки, исправления, возвраты на доработку"}
+];
+
+function renderTools(){
+  // 5 почему
+  var w = TOOLS.why || {};
+  document.getElementById("whyProblem").value = w.problem || "";
+  document.getElementById("why1").value = w.why1 || "";
+  document.getElementById("why2").value = w.why2 || "";
+  document.getElementById("why3").value = w.why3 || "";
+  document.getElementById("why4").value = w.why4 || "";
+  document.getElementById("why5").value = w.why5 || "";
+
+  // 7 потерь
+  var ml = document.getElementById("mudaList");
+  ml.innerHTML = "";
+  MUDA_ITEMS.forEach(function(it){
+    var checked = TOOLS.muda[it.id] ? "checked" : "";
+    var el = document.createElement("label");
+    el.className = "muda-item";
+    el.innerHTML = '<input type="checkbox" data-muda="'+it.id+'" '+checked+'>'
+      + '<div><b>'+it.title+'</b><span>'+it.desc+'</span></div>';
+    ml.appendChild(el);
+  });
+  ml.querySelectorAll("input[data-muda]").forEach(function(cb){
+    cb.onchange = function(){
+      TOOLS.muda[cb.getAttribute("data-muda")] = cb.checked;
+      saveTools();
+      renderMudaSummary();
+    };
+  });
+  renderMudaSummary();
+
+  // Эйзенхауэр
+  renderEisen();
+
+  // PDCA
+  document.getElementById("pdcaPlan").value = TOOLS.pdca.plan || "";
+  document.getElementById("pdcaDo").value = TOOLS.pdca.do || "";
+  document.getElementById("pdcaCheck").value = TOOLS.pdca.check || "";
+  document.getElementById("pdcaAct").value = TOOLS.pdca.act || "";
+}
+
+function renderMudaSummary(){
+  var count = 0;
+  MUDA_ITEMS.forEach(function(it){ if(TOOLS.muda[it.id]) count++; });
+  var msg = document.getElementById("mudaMsg");
+  if(count === 0){ msg.textContent = "Отметьте виды потерь, которые есть в процессе."; return; }
+  msg.textContent = "Отмечено видов потерь: " + count + " из 7. Чем меньше — тем бережливее процесс.";
+}
+
+function renderEisen(){
+  ["q1","q2","q3","q4"].forEach(function(q){
+    var list = document.getElementById(q+"List");
+    list.innerHTML = "";
+    (TOOLS.eisen[q] || []).forEach(function(task, idx){
+      var el = document.createElement("div");
+      el.className = "task";
+      el.innerHTML = '<span>'+task+'</span><button type="button" class="danger" data-q="'+q+'" data-idx="'+idx+'">×</button>';
+      list.appendChild(el);
+    });
+    list.querySelectorAll("button").forEach(function(btn){
+      btn.onclick = function(){
+        var q2 = btn.getAttribute("data-q");
+        var idx = parseInt(btn.getAttribute("data-idx"), 10);
+        TOOLS.eisen[q2].splice(idx, 1);
+        saveTools();
+        renderEisen();
+      };
+    });
+  });
+}
+
+function eisenAdd(){
+  var text = document.getElementById("eisenText").value.trim();
+  var q = document.getElementById("eisenQuad").value;
+  if(!text) return;
+  TOOLS.eisen[q].push(text);
+  saveTools();
+  document.getElementById("eisenText").value = "";
+  renderEisen();
+}
+
+function calcEconomy(){
+  var before = parseFloat(document.getElementById("calcBefore").value) || 0;
+  var after = parseFloat(document.getElementById("calcAfter").value) || 0;
+  var rep = parseFloat(document.getElementById("calcRep").value) || 0;
+  var savedMin = (before - after) * rep;
+  if(savedMin < 0) savedMin = 0;
+  var savedHours = savedMin / 60;
+  var savedDays = savedHours / 8;
+  var el = document.getElementById("calcResult");
+  el.classList.remove("hidden");
+  el.innerHTML = "Экономия: <b>" + savedMin.toFixed(0) + " мин/мес</b><br>"
+    + "Это <b>" + savedHours.toFixed(1) + " ч/мес</b> или <b>" + savedDays.toFixed(1) + " раб. дн/мес</b>.";
+}
+
+function whySave(){
+  TOOLS.why = {
+    problem: document.getElementById("whyProblem").value,
+    why1: document.getElementById("why1").value,
+    why2: document.getElementById("why2").value,
+    why3: document.getElementById("why3").value,
+    why4: document.getElementById("why4").value,
+    why5: document.getElementById("why5").value
+  };
+  saveTools();
+  document.getElementById("whyMsg").textContent = "Сохранено.";
+}
+function whyClear(){
+  TOOLS.why = defaultTools().why;
+  saveTools();
+  renderTools();
+  document.getElementById("whyMsg").textContent = "Очищено.";
+}
+
+function pdcaSave(){
+  TOOLS.pdca = {
+    plan: document.getElementById("pdcaPlan").value,
+    do: document.getElementById("pdcaDo").value,
+    check: document.getElementById("pdcaCheck").value,
+    act: document.getElementById("pdcaAct").value
+  };
+  saveTools();
+  document.getElementById("pdcaMsg").textContent = "Сохранено.";
+}
+function pdcaClear(){
+  TOOLS.pdca = defaultTools().pdca;
+  saveTools();
+  renderTools();
+  document.getElementById("pdcaMsg").textContent = "Очищено.";
+}
+function pdcaExport(){
+  var p = TOOLS.pdca;
+  var txt = "Карточка проекта PDCA\n\n"
+    + "Plan: " + (p.plan || "") + "\n\n"
+    + "Do: " + (p.do || "") + "\n\n"
+    + "Check: " + (p.check || "") + "\n\n"
+    + "Act: " + (p.act || "") + "\n";
+  var blob = new Blob([txt], {type:"text/plain;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "PDCA-карточка.txt";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
 /* ============ Журнал / пароли ============ */
 function renderLog(){
   var cont = document.getElementById("logList");
@@ -852,7 +1139,6 @@ function renderLog(){
     return '<div class="log-row"><b>' + l.date + '</b><span>' + l.user + '</span><span>' + l.action + '</span></div>';
   }).join("");
 }
-
 function renderUsers(){
   var cont = document.getElementById("usersList");
   if(!cont) return;
@@ -879,6 +1165,7 @@ function updateDiskTab(){
   if(inp && diskToken) inp.value = diskToken;
 }
 function saveTokenFromInput(){
+  if(currentUser && currentUser.role !== "admin"){ alert("Смена токена доступна только администратору."); return; }
   var val = (document.getElementById("diskToken").value || "").trim();
   var msg = document.getElementById("diskMsg");
   if(!val){ msg.className="err"; msg.textContent="Введите токен."; return; }
@@ -904,6 +1191,7 @@ function testToken(){
   });
 }
 function disconnectDisk(){
+  if(currentUser && currentUser.role !== "admin"){ alert("Отключение доступно только администратору."); return; }
   if(!confirm("Отключить Яндекс.Диск в этом браузере?")) return;
   clearToken();
   var msg = document.getElementById("diskMsg");
@@ -913,8 +1201,8 @@ function disconnectDisk(){
   renderDash();
   renderFolders();
 }
-
 function prepareFolders(){
+  if(currentUser && currentUser.role !== "admin"){ alert("Доступно только администратору."); return; }
   var msg = document.getElementById("prepareMsg");
   if(!diskToken){ msg.className="err"; msg.textContent="Сначала сохраните токен."; return; }
   msg.className="hint"; msg.textContent="Создаю структуру папок…";
@@ -922,18 +1210,13 @@ function prepareFolders(){
   var chain = Promise.resolve();
   var created = [];
   var failed = [];
-
   ids.forEach(function(id){
     var path = BASE_PATH + "/" + id;
     chain = chain.then(function(){
-      return ensureDiskPath(path).then(function(){
-        created.push(id);
-      }).catch(function(err){
-        failed.push(id + ": " + err.message);
-      });
+      return ensureDiskPath(path).then(function(){ created.push(id); })
+        .catch(function(err){ failed.push(id + ": " + err.message); });
     });
   });
-
   chain.then(function(){
     if(failed.length){
       msg.className="err";
@@ -959,6 +1242,7 @@ function init(){
   DB = loadDB();
   if(!DB.passwords) DB.passwords = { employee: EMPLOYEE_PASS, admin: ADMIN_PASS };
   saveDB();
+  TOOLS = loadTools();
 
   document.getElementById("btnLogin").onclick = doLogin;
   document.getElementById("loginPass").addEventListener("keydown", function(e){
@@ -969,6 +1253,7 @@ function init(){
   document.getElementById("tab-dash").onclick    = function(){ showTab("dash"); renderDash(); };
   document.getElementById("tab-folders").onclick = function(){ showTab("folders"); };
   document.getElementById("tab-method").onclick  = function(){ showTab("method"); };
+  document.getElementById("tab-tools").onclick   = function(){ showTab("tools"); renderTools(); };
   document.getElementById("tab-log").onclick     = function(){ showTab("log"); };
   document.getElementById("tab-users").onclick   = function(){ showTab("users"); };
   document.getElementById("tab-disk").onclick    = function(){ showTab("disk"); updateDiskTab(); };
@@ -980,6 +1265,15 @@ function init(){
   document.getElementById("btnTestToken").onclick = testToken;
   document.getElementById("btnClearToken").onclick = disconnectDisk;
   document.getElementById("btnPrepareFolders").onclick = prepareFolders;
+
+  // Инструменты
+  document.getElementById("btnCalc").onclick = calcEconomy;
+  document.getElementById("btnWhySave").onclick = whySave;
+  document.getElementById("btnWhyClear").onclick = whyClear;
+  document.getElementById("btnEisenAdd").onclick = eisenAdd;
+  document.getElementById("btnPdcaSave").onclick = pdcaSave;
+  document.getElementById("btnPdcaExport").onclick = pdcaExport;
+  document.getElementById("btnPdcaClear").onclick = pdcaClear;
 }
 
 if(document.readyState === "loading"){
